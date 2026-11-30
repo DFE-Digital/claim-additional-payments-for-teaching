@@ -369,10 +369,6 @@ class Admin::AmendmentForm
   end
 
   def admin_permitted?(permission)
-    if FeatureFlag.enabled?(:admin_permissions)
-      admin_user.permitted?(permission)
-    else
-      admin_user.is_service_admin?
-    end
+    Admin::Permissions.permitted?(admin_user, permission)
   end
 end

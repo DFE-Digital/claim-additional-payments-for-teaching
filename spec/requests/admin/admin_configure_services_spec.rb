@@ -176,8 +176,13 @@ RSpec.describe "Service configuration" do
       end
 
       it "allows viewing but not editing journeys" do
+        journey_configuration
+
         get admin_journey_configurations_path
         expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include(
+          edit_admin_journey_configuration_path(journey_configuration)
+        )
 
         get edit_admin_journey_configuration_path(journey_configuration)
         expect(response).to have_http_status(:forbidden)
@@ -198,6 +203,17 @@ RSpec.describe "Service configuration" do
           :admin_permissions_grant,
           user: admin,
           permission: "journeys.write"
+        )
+      end
+
+      it "shows the change link on the index" do
+        journey_configuration
+        create(:admin_permissions_grant, user: admin, permission: "admin.read")
+
+        get admin_journey_configurations_path
+
+        expect(response.body).to include(
+          edit_admin_journey_configuration_path(journey_configuration)
         )
       end
 
