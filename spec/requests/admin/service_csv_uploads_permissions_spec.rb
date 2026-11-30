@@ -848,4 +848,127 @@ RSpec.describe "Admin service CSV upload permissions" do
       end
     end
   end
+
+  describe "claimant flags CSV uploads" do
+    describe "#new" do
+      def perform_request = get new_admin_claimant_flags_csv_upload_path
+
+      it "is denied to operators when the flag is off, even with grants" do
+        sign_in_as_operator_with_grants(
+          "service_csv_uploads.read",
+          "service_csv_uploads.write"
+        )
+
+        perform_request
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it "is forbidden without service_csv_uploads.write" do
+        sign_in_with_permissions("admin.read", "service_csv_uploads.read")
+
+        perform_request
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "is allowed with service_csv_uploads.write" do
+        sign_in_with_permissions("service_csv_uploads.write")
+
+        perform_request
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "hides the download link without service_csv_uploads.read" do
+        sign_in_with_permissions("service_csv_uploads.write")
+
+        perform_request
+
+        expect(response.body).not_to include("Download claimant flags CSV")
+      end
+
+      it "shows the download link with service_csv_uploads.read" do
+        sign_in_with_permissions(
+          "service_csv_uploads.write",
+          "service_csv_uploads.read"
+        )
+
+        perform_request
+
+        expect(response.body).to include("Download claimant flags CSV")
+      end
+    end
+
+    describe "#create" do
+      def perform_request
+        post admin_claimant_flags_csv_uploads_path,
+          params: {
+            admin_claimant_flags_csv_upload_form: {
+              file: fixture_csv("claimant_flagging.csv")
+            }
+          }
+      end
+
+      it "is denied to operators when the flag is off, even with grants" do
+        sign_in_as_operator_with_grants(
+          "service_csv_uploads.read",
+          "service_csv_uploads.write"
+        )
+
+        perform_request
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it "is forbidden without service_csv_uploads.write" do
+        sign_in_with_permissions("admin.read", "service_csv_uploads.read")
+
+        perform_request
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "is allowed with service_csv_uploads.write" do
+        sign_in_with_permissions("service_csv_uploads.write")
+
+        perform_request
+
+        expect(response).to redirect_to(admin_claims_path)
+      end
+    end
+  end
+
+  describe "claimant flags CSV download" do
+    describe "#show" do
+      def perform_request = get admin_claimant_flags_csv_download_path(:csv)
+
+      it "is denied to operators when the flag is off, even with grants" do
+        sign_in_as_operator_with_grants(
+          "service_csv_uploads.read",
+          "service_csv_uploads.write"
+        )
+
+        perform_request
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it "is forbidden without service_csv_uploads.read" do
+        sign_in_with_permissions("admin.read", "service_csv_uploads.write")
+
+        perform_request
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "is allowed with service_csv_uploads.read" do
+        sign_in_with_permissions("service_csv_uploads.read")
+
+        perform_request
+
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
 end

@@ -1,6 +1,9 @@
 module Admin
   class ClaimantFlagsCsvDownloadsController < BaseAdminController
-    before_action :ensure_service_admin
+    permissions \
+      show: "service_csv_uploads.read"
+
+    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
 
     def show
       @claimant_flags = ClaimantFlag.all
