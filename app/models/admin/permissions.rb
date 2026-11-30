@@ -2,6 +2,7 @@ module Admin
   module Permissions
     ALL = %w[
       admin.read
+      journeys.write
       payroll.write
       payroll_confirmation.write
       service_access_links.write
