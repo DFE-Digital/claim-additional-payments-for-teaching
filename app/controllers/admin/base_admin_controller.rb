@@ -16,7 +16,7 @@ module Admin
 
     include Admin::Permissions::Enforcement
 
-    helper_method :admin_signed_in?, :admin_timeout_in_minutes, :service_operator_signed_in?
+    helper_method :admin_signed_in?, :admin_timeout_in_minutes
 
     rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
@@ -45,10 +45,6 @@ module Admin
 
     def pundit_user
       current_admin
-    end
-
-    def service_operator_signed_in?
-      admin_user.is_service_operator?
     end
 
     def ensure_service_operator
