@@ -1,6 +1,8 @@
 module Admin
   class PageController < BaseAdminController
-    before_action :ensure_service_operator
+    skip_before_action :ensure_permitted
+
+    before_action :ensure_service_operator, unless: :admin_permissions_enabled?
 
     def index
       flash.now[:notice] = "There is currently no School Workforce Census data present" if SchoolWorkforceCensus.all.size.zero?
