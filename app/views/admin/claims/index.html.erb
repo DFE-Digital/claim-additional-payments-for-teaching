@@ -8,27 +8,27 @@
 
     <%= govuk_button_link_to "Download report request file", admin_claims_path(format: :csv), secondary: true %>
 
-    <% if policy(:SchoolWorkforceCensusDataUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload School Workforce Census data", new_admin_school_workforce_census_data_upload_path, secondary: true %>
     <% end %>
 
-    <% if policy(:TpsDataUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload TPS data", new_admin_tps_data_upload_path, secondary: true %>
     <% end %>
 
-    <% if policy(:QualificationReportUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload DQT report", new_admin_qualification_report_upload_path, secondary: true %>
     <% end %>
 
-    <% if policy(:DqtHigherEducationQualificationUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload DQT HE Qualifications", new_admin_dqt_higher_education_qualification_upload_path, secondary: true %>
     <% end %>
 
-    <% if policy(:StudentLoansDataUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload SLC data", new_admin_student_loans_data_upload_path, secondary: true %>
     <% end %>
 
-    <% if policy(:FraudRiskCsvUpload).new? %>
+    <% if admin_permitted?("service_csv_uploads.write") %>
       <%= govuk_button_link_to "Upload fraud prevention data", new_admin_fraud_risk_csv_upload_path, secondary: true %>
     <% end %>
 

@@ -13,6 +13,14 @@ module Admin
       service_csv_uploads.write
     ].freeze
 
+    def self.permitted?(user, permission)
+      if FeatureFlag.enabled?(:admin_permissions)
+        user.permitted?(permission)
+      else
+        user.is_service_admin?
+      end
+    end
+
     def self.table_name_prefix
       "admin_permissions_"
     end
