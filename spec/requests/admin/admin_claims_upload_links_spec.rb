@@ -73,4 +73,41 @@ RSpec.describe "Admin claims index upload links" do
       end
     end
   end
+
+  describe "the flagged claimants upload link" do
+    before { FeatureFlag.enable!(:claimant_flagging) }
+
+    it "is shown to service admins when the flag is off" do
+      sign_in_as_service_admin
+
+      get admin_claims_path
+
+      expect(response.body).to include("Upload flagged claimants CSV")
+    end
+
+    it "is hidden without service_csv_uploads.write when the flag is on" do
+      FeatureFlag.enable!(:admin_permissions)
+      admin = create(:dfe_signin_user, :service_admin)
+      sign_in_with_admin(admin)
+
+      get admin_claims_path
+
+      expect(response.body).not_to include("Upload flagged claimants CSV")
+    end
+
+    it "is shown with service_csv_uploads.write when the flag is on" do
+      FeatureFlag.enable!(:admin_permissions)
+      admin = create(:dfe_signin_user, :service_admin)
+      create(
+        :admin_permissions_grant,
+        user: admin,
+        permission: "service_csv_uploads.write"
+      )
+      sign_in_with_admin(admin)
+
+      get admin_claims_path
+
+      expect(response.body).to include("Upload flagged claimants CSV")
+    end
+  end
 end
