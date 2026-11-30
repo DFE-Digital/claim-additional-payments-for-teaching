@@ -532,5 +532,8 @@ en:
         write: "Upload the payroll confirmation report"
       service_access_links:
         write: "Create a 'magic' link"
+      service_csv_uploads:
+        write: "Upload CSVs for service functionality"
+        read: "Download CSVs of service functionality"
       journeys:
         write: "Manage journey configuration. Open close services."

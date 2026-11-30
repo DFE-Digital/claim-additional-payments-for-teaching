@@ -1,6 +1,10 @@
 module Admin
   class EligibleEyProvidersController < BaseAdminController
-    before_action :ensure_service_operator
+    permissions \
+      show: "service_csv_uploads.read",
+      create: "service_csv_uploads.write"
+
+    before_action :ensure_service_operator, unless: :admin_permissions_enabled?
 
     helper_method :journey_configuration
 
