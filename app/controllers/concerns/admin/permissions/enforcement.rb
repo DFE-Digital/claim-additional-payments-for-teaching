@@ -32,12 +32,17 @@ module Admin
       end
 
       def ensure_permitted
-        permission = action_permissions[action_name]
-
-        return if permission.nil?
-        return if current_admin.permitted?(permission)
+        return if current_admin.permitted?(required_permission)
 
         render "admin/auth/failure", status: :forbidden
+      end
+
+      # Admin actions default to requiring "admin.read" or "admin.write"
+      # permission.
+      def required_permission
+        action_permissions.fetch(action_name) do
+          (request.get? || request.head?) ? "admin.read" : "admin.write"
+        end
       end
     end
   end

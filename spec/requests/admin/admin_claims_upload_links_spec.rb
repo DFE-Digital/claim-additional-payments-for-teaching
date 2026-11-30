@@ -42,6 +42,7 @@ RSpec.describe "Admin claims index upload links" do
 
     before do
       FeatureFlag.enable!(:admin_permissions)
+      create(:admin_permissions_grant, user: admin, permission: "admin.read")
       sign_in_with_admin(admin)
     end
 
@@ -54,6 +55,7 @@ RSpec.describe "Admin claims index upload links" do
 
       get admin_claims_path
 
+      expect(response).to have_http_status(:ok)
       upload_links.each do |link|
         expect(response.body).not_to include(link)
       end
@@ -88,16 +90,19 @@ RSpec.describe "Admin claims index upload links" do
     it "is hidden without service_csv_uploads.write when the flag is on" do
       FeatureFlag.enable!(:admin_permissions)
       admin = create(:dfe_signin_user, :service_admin)
+      create(:admin_permissions_grant, user: admin, permission: "admin.read")
       sign_in_with_admin(admin)
 
       get admin_claims_path
 
+      expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Upload flagged claimants CSV")
     end
 
     it "is shown with service_csv_uploads.write when the flag is on" do
       FeatureFlag.enable!(:admin_permissions)
       admin = create(:dfe_signin_user, :service_admin)
+      create(:admin_permissions_grant, user: admin, permission: "admin.read")
       create(
         :admin_permissions_grant,
         user: admin,
