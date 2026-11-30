@@ -6,6 +6,8 @@ module Admin
       payroll.write
       payroll_confirmation.write
       service_access_links.write
+      service_csv_uploads.read
+      service_csv_uploads.write
     ].freeze
 
     def self.table_name_prefix

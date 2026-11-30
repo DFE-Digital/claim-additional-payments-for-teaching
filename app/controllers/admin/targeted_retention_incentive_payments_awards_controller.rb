@@ -1,6 +1,10 @@
 module Admin
   class TargetedRetentionIncentivePaymentsAwardsController < BaseAdminController
-    before_action :ensure_service_admin
+    permissions \
+      index: "service_csv_uploads.read",
+      create: "service_csv_uploads.write"
+
+    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
 
     helper_method :journey_configuration
 
