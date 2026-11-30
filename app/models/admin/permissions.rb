@@ -2,6 +2,9 @@ module Admin
   module Permissions
     ALL = %w[
       admin.read
+      admin.write
+      bank_account_details.write
+      banking_name.write
       journeys.write
       payroll.write
       payroll_confirmation.write

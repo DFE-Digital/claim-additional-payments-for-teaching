@@ -184,14 +184,18 @@ class Admin::AmendmentForm
 
     set = Set.new(array)
 
-    if admin_user.is_service_admin?
-      set << :banking_name
+    if bank_account_details_editable?
       set << :bank_sort_code
       set << :bank_account_number
     else
-      set.delete :banking_name
       set.delete :bank_sort_code
       set.delete :bank_account_number
+    end
+
+    if banking_name_editable?
+      set << :banking_name
+    else
+      set.delete :banking_name
     end
 
     set.to_a
@@ -341,7 +345,7 @@ class Admin::AmendmentForm
   def claim_attributes
     hash = attributes.slice(*AMENDABLE_CLAIM_ATTRIBUTES.map(&:to_s))
 
-    if admin_user.is_service_admin?
+    if banking_name_editable?
       hash[:banking_name] = banking_name
     end
 
@@ -354,5 +358,21 @@ class Admin::AmendmentForm
 
   def eligibility
     claim.eligibility
+  end
+
+  def bank_account_details_editable?
+    admin_permitted?("bank_account_details.write")
+  end
+
+  def banking_name_editable?
+    admin_permitted?("banking_name.write")
+  end
+
+  def admin_permitted?(permission)
+    if FeatureFlag.enabled?(:admin_permissions)
+      admin_user.permitted?(permission)
+    else
+      admin_user.is_service_admin?
+    end
   end
 end
