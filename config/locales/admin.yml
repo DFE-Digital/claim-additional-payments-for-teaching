@@ -532,3 +532,5 @@ en:
         write: "Upload the payroll confirmation report"
       service_access_links:
         write: "Create a 'magic' link"
+      journeys:
+        write: "Manage journey configuration. Open close services."

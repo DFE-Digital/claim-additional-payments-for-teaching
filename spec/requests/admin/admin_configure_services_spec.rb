@@ -125,4 +125,96 @@ RSpec.describe "Service configuration" do
       end
     end
   end
+
+  context "when the admin_permissions feature flag is disabled" do
+    context "when signed in as a service operator" do
+      before do
+        operator = sign_in_as_service_operator
+        create(
+          :admin_permissions_grant,
+          user: operator,
+          permission: "journeys.write"
+        )
+      end
+
+      it "allows viewing but not editing journeys, even with a grant" do
+        get admin_journey_configurations_path
+        expect(response).to have_http_status(:ok)
+
+        get edit_admin_journey_configuration_path(journey_configuration)
+        expect(response).to have_http_status(:unauthorized)
+
+        patch admin_journey_configuration_path(
+          journey_configuration,
+          journey_configuration: {availability_message: "Changed"}
+        )
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
+
+  context "when the admin_permissions feature flag is enabled" do
+    before { FeatureFlag.enable!(:admin_permissions) }
+
+    let(:admin) { create(:dfe_signin_user, :service_admin) }
+
+    before { sign_in_with_admin(admin) }
+
+    context "when the user has no grants" do
+      it "does not allow viewing or editing journeys" do
+        get admin_journey_configurations_path
+        expect(response).to have_http_status(:forbidden)
+
+        get edit_admin_journey_configuration_path(journey_configuration)
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when the user has been granted admin.read" do
+      before do
+        create(:admin_permissions_grant, user: admin, permission: "admin.read")
+      end
+
+      it "allows viewing but not editing journeys" do
+        get admin_journey_configurations_path
+        expect(response).to have_http_status(:ok)
+
+        get edit_admin_journey_configuration_path(journey_configuration)
+        expect(response).to have_http_status(:forbidden)
+
+        patch admin_journey_configuration_path(
+          journey_configuration,
+          journey_configuration: {availability_message: "Changed"}
+        )
+        expect(response).to have_http_status(:forbidden)
+        expect(journey_configuration.reload.availability_message)
+          .not_to eq("Changed")
+      end
+    end
+
+    context "when the user has been granted journeys.write" do
+      before do
+        create(
+          :admin_permissions_grant,
+          user: admin,
+          permission: "journeys.write"
+        )
+      end
+
+      it "allows editing journeys" do
+        get edit_admin_journey_configuration_path(journey_configuration)
+        expect(response).to have_http_status(:ok)
+
+        patch admin_journey_configuration_path(
+          journey_configuration,
+          journey_configuration: {availability_message: "Changed"}
+        )
+        expect(response).to redirect_to(
+          edit_admin_journey_configuration_path(journey_configuration)
+        )
+        expect(journey_configuration.reload.availability_message)
+          .to eq("Changed")
+      end
+    end
+  end
 end
