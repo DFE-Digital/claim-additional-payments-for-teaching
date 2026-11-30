@@ -525,7 +525,12 @@ en:
           title: "Is this claim still valid given there are %{count} other claims for this provider?"
   permissions:
     admin:
-      read: "Generic site access"
+      read: "Generic admin site read access"
+      write: "Generic admin site write access"
+      bank_account_details:
+        write: "Amend a claims bank account number or sort code"
+      banking_name:
+        write: "Change the banking name on a claim"
       payroll:
         write: "Trigger a payroll run"
       payroll_confirmation:

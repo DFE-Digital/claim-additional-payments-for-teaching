@@ -246,4 +246,108 @@ RSpec.describe "Admin claim amendments", :with_stubbed_hmrc_client do
       end
     end
   end
+
+  context "when the admin_permissions feature flag is enabled" do
+    let(:admin) { create(:dfe_signin_user, :service_admin) }
+
+    before do
+      FeatureFlag.enable!(:admin_permissions)
+      sign_in_with_admin(admin)
+    end
+
+    def grant(permission)
+      create(:admin_permissions_grant, user: admin, permission: permission)
+    end
+
+    context "when the user has no grants" do
+      it "does not allow viewing or making amendments" do
+        get admin_claim_amendments_path(claim)
+        expect(response).to have_http_status(:forbidden)
+
+        get new_admin_claim_amendment_path(claim)
+        expect(response).to have_http_status(:forbidden)
+
+        expect {
+          post admin_claim_amendments_path(claim),
+            params: {amendment: {email_address: "new@example.com"}}
+        }.not_to change { claim.reload.amendments.size }
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when the user has been granted admin.read" do
+      before { grant("admin.read") }
+
+      it "allows viewing but not making amendments" do
+        get admin_claim_amendments_path(claim)
+        expect(response).to have_http_status(:ok)
+
+        get new_admin_claim_amendment_path(claim)
+        expect(response).to have_http_status(:forbidden)
+
+        expect {
+          post admin_claim_amendments_path(claim),
+            params: {amendment: {email_address: "new@example.com"}}
+        }.not_to change { claim.reload.amendments.size }
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when the user has been granted admin.write" do
+      before { grant("admin.write") }
+
+      it "allows amending fields other than bank details" do
+        get new_admin_claim_amendment_path(claim)
+        expect(response).to have_http_status(:ok)
+
+        expect {
+          post admin_claim_amendments_path(claim),
+            params: {
+              amendment: {
+                email_address: "new@example.com",
+                notes: "Claimant made a typo"
+              }
+            }
+        }.to change { claim.reload.amendments.size }.by(1)
+
+        expect(response).to redirect_to(admin_claim_tasks_url(claim))
+        expect(claim.email_address).to eq("new@example.com")
+      end
+
+      it "does not allow amending bank details" do
+        expect {
+          post admin_claim_amendments_path(claim),
+            params: {
+              amendment: {
+                bank_sort_code: "111213",
+                notes: "Claimant made a typo"
+              }
+            }
+        }.not_to change { claim.reload.amendments.size }
+
+        expect(claim.bank_sort_code).to eq("010203")
+      end
+    end
+
+    context "when the user has admin.write and bank_account_details.write" do
+      before do
+        grant("admin.write")
+        grant("bank_account_details.write")
+      end
+
+      it "allows amending bank details" do
+        expect {
+          post admin_claim_amendments_path(claim),
+            params: {
+              amendment: {
+                bank_sort_code: "111213",
+                notes: "Claimant made a typo"
+              }
+            }
+        }.to change { claim.reload.amendments.size }.by(1)
+
+        expect(claim.bank_sort_code).to eq("111213")
+      end
+    end
+  end
 end
