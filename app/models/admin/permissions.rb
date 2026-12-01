@@ -8,6 +8,7 @@ module Admin
       journeys.write
       payroll.write
       payroll_confirmation.write
+      permissions.write
       service_access_links.write
       service_csv_uploads.read
       service_csv_uploads.write
