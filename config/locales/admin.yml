@@ -535,6 +535,8 @@ en:
       write: "Trigger a payroll run"
     payroll_confirmation:
       write: "Upload the payroll confirmation report"
+    permissions:
+      write: "Manage other admins' permissions"
     service_access_links:
       write: "Create a 'magic' link"
     service_csv_uploads:
