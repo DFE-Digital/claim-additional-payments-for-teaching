@@ -31,4 +31,52 @@ RSpec.describe "Admin header" do
       expect(response.body).to include("Sign out")
     end
   end
+
+  describe "the permissions link" do
+    let(:link) { "href=\"#{edit_admin_permissions_path}\"" }
+
+    context "when the admin_permissions feature flag is disabled" do
+      it "is hidden from service admins, even with permissions.write" do
+        admin = sign_in_as_service_admin
+        create(
+          :admin_permissions_grant,
+          user: admin,
+          permission: "permissions.write"
+        )
+
+        get admin_root_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include(link)
+      end
+    end
+
+    context "when the admin_permissions feature flag is enabled" do
+      let(:admin) { create(:dfe_signin_user, :service_admin) }
+
+      before { FeatureFlag.enable!(:admin_permissions) }
+
+      it "is hidden without permissions.write" do
+        sign_in_with_admin(admin)
+
+        get admin_root_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include(link)
+      end
+
+      it "is shown with permissions.write" do
+        create(
+          :admin_permissions_grant,
+          user: admin,
+          permission: "permissions.write"
+        )
+        sign_in_with_admin(admin)
+
+        get admin_root_path
+
+        expect(response.body).to include(link)
+      end
+    end
+  end
 end
