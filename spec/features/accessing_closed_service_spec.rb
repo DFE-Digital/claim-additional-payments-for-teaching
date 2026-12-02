@@ -73,6 +73,37 @@ RSpec.describe "Accessing a closed service" do
     end
   end
 
+  context "with invalid params" do
+    it "sends the claimant back to the landing page" do
+      FeatureFlag.enable!(:eytfi_journey)
+
+      create(
+        :journey_configuration,
+        :early_years_teachers_financial_incentive_payments
+      )
+
+      visit claim_path(
+        Journeys::EarlyYearsTeachersFinancialIncentivePayments.routing_name,
+        "nursery-search",
+        answers: "_removed_"
+      )
+
+      expect(page.current_path).to eq(
+        "/early-years-teachers-recognition-payments/landing-page"
+      )
+
+      visit claim_path(
+        Journeys::EarlyYearsTeachersFinancialIncentivePayments.routing_name,
+        "nursery-search",
+        answers: ["an array"]
+      )
+
+      expect(page.current_path).to eq(
+        "/early-years-teachers-recognition-payments/landing-page"
+      )
+    end
+  end
+
   def complete_fe_practitioner_journey
     college = create(:school, :further_education, :fe_eligible)
 

@@ -170,14 +170,16 @@ class ClaimsController < BasePublicController
   end
 
   def access_code
-    if journey_session
-      journey_session.answers.service_access_code
-    else
-      # We've been redirected from the landing page and this callback
-      # is running before the new action, so we're yet to create the
-      # journey session.
-      params.fetch(:answers, {})[:service_access_code]
-    end
+    return journey_session.answers.service_access_code if journey_session
+
+    # We've been redirected from the landing page and this callback
+    # is running before the new action, so we're yet to create the
+    # journey session.
+    answers = params[:answers]
+
+    return unless answers.is_a?(ActionController::Parameters)
+
+    answers[:service_access_code]
   end
 
   def send_unstarted_claimants_to_the_start
