@@ -242,6 +242,7 @@ Rails.application.routes.draw do
     end
 
     resources :service_access_links, only: [:create, :show]
+    resource :permissions, only: [:edit, :update]
 
     get "refresh-session", to: "sessions#refresh", as: :refresh_session
 

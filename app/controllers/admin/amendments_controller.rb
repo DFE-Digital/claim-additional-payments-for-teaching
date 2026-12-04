@@ -1,6 +1,11 @@
 class Admin::AmendmentsController < Admin::BaseAdminController
+  permissions \
+    index: "admin.read",
+    new: "admin.write",
+    create: "admin.write"
+
   before_action :load_claim
-  before_action :ensure_service_operator
+  before_action :ensure_service_operator, unless: :admin_permissions_enabled?
   before_action :ensure_claim_is_amendable, only: [:new, :create]
 
   def index

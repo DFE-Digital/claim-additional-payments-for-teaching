@@ -523,3 +523,24 @@ en:
           title: "Is this claim still valid despite having matching details with other claims?"
         provider_claim_count:
           title: "Is this claim still valid given there are %{count} other claims for this provider?"
+  permissions:
+    admin:
+      read: "Generic admin site read access"
+      write: "Generic admin site write access"
+    bank_account_details:
+      write: "Amend a claims bank account number or sort code"
+    banking_name:
+      write: "Change the banking name on a claim"
+    payroll:
+      write: "Trigger a payroll run"
+    payroll_confirmation:
+      write: "Upload the payroll confirmation report"
+    permissions:
+      write: "Manage other admins' permissions"
+    service_access_links:
+      write: "Create a 'magic' link"
+    service_csv_uploads:
+      write: "Upload CSVs for service functionality"
+      read: "Download CSVs of service functionality"
+    journeys:
+      write: "Manage journey configuration. Open close services."

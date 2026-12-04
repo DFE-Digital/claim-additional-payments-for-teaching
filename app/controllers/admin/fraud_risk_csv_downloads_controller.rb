@@ -1,6 +1,10 @@
 module Admin
   class FraudRiskCsvDownloadsController < BaseAdminController
-    before_action :ensure_service_operator
+    permissions \
+      show: "service_csv_uploads.read"
+
+    before_action :ensure_service_operator,
+      unless: :admin_permissions_enabled?
 
     def show
       respond_to do |format|
