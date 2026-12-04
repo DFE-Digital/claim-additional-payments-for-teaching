@@ -1,2 +1,0 @@
-class TpsDataUploadPolicy < ServiceAdminPolicy
-end

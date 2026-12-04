@@ -7,8 +7,6 @@ module Admin
 
     helper_method :journey_configuration
     before_action :journey_configuration
-    before_action :authorise_journey_configuration,
-      unless: :admin_permissions_enabled?
     after_action :send_reminders, only: [:update]
 
     FILE_UPLOAD_TARGET_DATA_MODELS = {
@@ -60,10 +58,6 @@ module Admin
     end
 
     private
-
-    def authorise_journey_configuration
-      authorize :journey_configuration
-    end
 
     def awards_upload_params
       params.fetch(:targeted_retention_incentive_payments_awards_upload, {}).permit(:academic_year, :csv_data)

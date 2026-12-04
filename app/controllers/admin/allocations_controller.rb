@@ -1,5 +1,4 @@
 class Admin::AllocationsController < Admin::BaseAdminController
-  before_action :ensure_service_operator
   before_action :load_target_claim, only: %i[allocate deallocate]
   before_action :load_team_member, only: %i[bulk_allocate bulk_deallocate]
   before_action :ensure_user_confirmed, only: :bulk_deallocate

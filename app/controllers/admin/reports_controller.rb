@@ -1,7 +1,5 @@
 module Admin
   class ReportsController < BaseAdminController
-    before_action :ensure_service_operator
-
     def index
       @reports = Report.order(created_at: :desc)
     end

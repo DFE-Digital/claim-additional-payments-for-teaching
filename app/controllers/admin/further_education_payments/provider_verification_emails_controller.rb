@@ -1,8 +1,6 @@
 module Admin
   module FurtherEducationPayments
     class ProviderVerificationEmailsController < Admin::BaseAdminController
-      before_action :ensure_service_operator
-
       def create
         claim = Claim.find(params[:claim_id])
 

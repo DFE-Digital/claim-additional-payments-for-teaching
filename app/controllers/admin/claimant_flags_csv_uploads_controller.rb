@@ -4,8 +4,6 @@ module Admin
       new: "service_csv_uploads.write",
       create: "service_csv_uploads.write"
 
-    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
-
     def new
       @form = ClaimantFlagsCsvUploadForm.new(claimant_flags_csv_upload_params)
     end

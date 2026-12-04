@@ -1,7 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Admin payroll run downloads" do
-  let(:admin) { create(:dfe_signin_user, :service_admin) }
+  let(:admin) do
+    create(
+      :dfe_signin_user,
+      :service_admin,
+      granted_permissions: %w[payroll.write]
+    )
+  end
 
   before do
     sign_in_with_admin(admin)
@@ -108,20 +114,26 @@ RSpec.describe "Admin payroll run downloads" do
   end
 
   describe "access restriction" do
-    context "when signed is as service operator" do
-      let(:admin) { create(:dfe_signin_user, :service_operator) }
+    context "when signed in without payroll.write" do
+      let(:admin) do
+        create(
+          :dfe_signin_user,
+          :service_operator,
+          granted_permissions: %w[admin.read admin.write]
+        )
+      end
 
       it "responds with failure", :aggregate_failures do
         payroll_run = create(:payroll_run)
 
         get new_admin_payroll_run_download_path(payroll_run)
-        expect(response).to be_unauthorized
+        expect(response).to be_forbidden
 
         get admin_payroll_run_download_path(payroll_run)
-        expect(response).to be_unauthorized
+        expect(response).to be_forbidden
 
         post admin_payroll_run_download_path(payroll_run)
-        expect(response).to be_unauthorized
+        expect(response).to be_forbidden
       end
     end
   end

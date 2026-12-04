@@ -25,7 +25,13 @@ RSpec.describe Admin::AmendmentForm, type: :model do
 
   describe "validations" do
     let(:claim) { build(:claim, :submitted) }
-    let(:admin_user) { create(:dfe_signin_user, :service_admin) }
+    let(:admin_user) do
+      create(
+        :dfe_signin_user,
+        :service_admin,
+        granted_permissions: Admin::Permissions::ALL
+      )
+    end
     let(:notes) { "made some changes" }
 
     subject do
@@ -147,7 +153,11 @@ RSpec.describe Admin::AmendmentForm, type: :model do
             banking_name: "Old banking name"
           )
 
-          admin_user = create(:dfe_signin_user, :service_admin)
+          admin_user = create(
+            :dfe_signin_user,
+            :service_admin,
+            granted_permissions: %w[banking_name.write]
+          )
 
           form = described_class.new(
             claim: claim,
@@ -271,8 +281,6 @@ RSpec.describe Admin::AmendmentForm, type: :model do
 
     # A service admin, so the old role check would allow every change.
     let(:admin_user) { create(:dfe_signin_user, :service_admin) }
-
-    before { FeatureFlag.enable!(:admin_permissions) }
 
     def grant(permission)
       create(:admin_permissions_grant, user: admin_user, permission: permission)

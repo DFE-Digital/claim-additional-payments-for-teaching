@@ -10,69 +10,39 @@ RSpec.describe "Admin claims index upload links" do
     "Upload fraud prevention data"
   ]
 
-  context "when the admin_permissions feature flag is disabled" do
-    it "shows the upload links to service admins" do
-      sign_in_as_service_admin
+  let(:admin) { create(:dfe_signin_user, :service_admin) }
 
-      get admin_claims_path
+  before do
+    create(:admin_permissions_grant, user: admin, permission: "admin.read")
+    sign_in_with_admin(admin)
+  end
 
-      upload_links.each do |link|
-        expect(response.body).to include(link)
-      end
-    end
+  it "hides the upload links without service_csv_uploads.write" do
+    create(
+      :admin_permissions_grant,
+      user: admin,
+      permission: "service_csv_uploads.read"
+    )
 
-    it "hides the upload links from service operators, even with a grant" do
-      operator = sign_in_as_service_operator
-      create(
-        :admin_permissions_grant,
-        user: operator,
-        permission: "service_csv_uploads.write"
-      )
+    get admin_claims_path
 
-      get admin_claims_path
-
-      upload_links.each do |link|
-        expect(response.body).not_to include(link)
-      end
+    expect(response).to have_http_status(:ok)
+    upload_links.each do |link|
+      expect(response.body).not_to include(link)
     end
   end
 
-  context "when the admin_permissions feature flag is enabled" do
-    let(:admin) { create(:dfe_signin_user, :service_admin) }
+  it "shows the upload links with service_csv_uploads.write" do
+    create(
+      :admin_permissions_grant,
+      user: admin,
+      permission: "service_csv_uploads.write"
+    )
 
-    before do
-      FeatureFlag.enable!(:admin_permissions)
-      create(:admin_permissions_grant, user: admin, permission: "admin.read")
-      sign_in_with_admin(admin)
-    end
+    get admin_claims_path
 
-    it "hides the upload links without service_csv_uploads.write" do
-      create(
-        :admin_permissions_grant,
-        user: admin,
-        permission: "service_csv_uploads.read"
-      )
-
-      get admin_claims_path
-
-      expect(response).to have_http_status(:ok)
-      upload_links.each do |link|
-        expect(response.body).not_to include(link)
-      end
-    end
-
-    it "shows the upload links with service_csv_uploads.write" do
-      create(
-        :admin_permissions_grant,
-        user: admin,
-        permission: "service_csv_uploads.write"
-      )
-
-      get admin_claims_path
-
-      upload_links.each do |link|
-        expect(response.body).to include(link)
-      end
+    upload_links.each do |link|
+      expect(response.body).to include(link)
     end
   end
 
@@ -88,7 +58,6 @@ RSpec.describe "Admin claims index upload links" do
     end
 
     it "is hidden without service_csv_uploads.write when the flag is on" do
-      FeatureFlag.enable!(:admin_permissions)
       admin = create(:dfe_signin_user, :service_admin)
       create(:admin_permissions_grant, user: admin, permission: "admin.read")
       sign_in_with_admin(admin)
@@ -100,7 +69,6 @@ RSpec.describe "Admin claims index upload links" do
     end
 
     it "is shown with service_csv_uploads.write when the flag is on" do
-      FeatureFlag.enable!(:admin_permissions)
       admin = create(:dfe_signin_user, :service_admin)
       create(:admin_permissions_grant, user: admin, permission: "admin.read")
       create(

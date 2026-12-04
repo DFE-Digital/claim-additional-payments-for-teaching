@@ -1,7 +1,6 @@
 class Admin::TopupsController < Admin::BaseAdminController
   before_action :load_claim
   before_action :load_topup, only: [:remove, :destroy]
-  before_action :ensure_service_operator
   before_action :ensure_claim_is_topupable, only: [:new, :create]
 
   def new

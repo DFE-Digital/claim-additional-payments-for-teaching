@@ -1,7 +1,5 @@
 module Admin
   class ServiceOverviewsController < BaseAdminController
-    before_action :ensure_service_operator
-
     def show
       journeys_with_current_step_counts = Journeys::Session
         .unsubmitted

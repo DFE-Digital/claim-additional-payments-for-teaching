@@ -7,6 +7,16 @@ FactoryBot.define do
     email { "aaron.admin@education.gov.uk" }
     organisation_name { "Department for Education" }
 
+    transient do
+      granted_permissions { [] }
+    end
+
+    after(:create) do |user, evaluator|
+      evaluator.granted_permissions.each do |permission|
+        create(:admin_permissions_grant, user: user, permission: permission)
+      end
+    end
+
     trait :without_data do
       given_name { nil }
       family_name { nil }

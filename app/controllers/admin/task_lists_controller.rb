@@ -1,7 +1,5 @@
 module Admin
   class TaskListsController < Admin::BaseAdminController
-    before_action :ensure_service_operator
-
     def index
       @presenter = Admin::TaskListForm.new(task_list_params)
 

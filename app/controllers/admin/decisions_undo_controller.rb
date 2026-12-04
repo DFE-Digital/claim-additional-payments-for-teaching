@@ -1,7 +1,6 @@
 class Admin::DecisionsUndoController < Admin::BaseAdminController
   before_action :load_claim
   before_action :load_decision
-  before_action :ensure_service_operator
 
   def new
     @form = Admin::UndoDecisionForm.new(

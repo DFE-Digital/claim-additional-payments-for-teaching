@@ -9,13 +9,6 @@ module Admin
       create: "payroll.write",
       destroy: "payroll.write"
 
-    before_action :ensure_service_operator,
-      only: [:index, :show],
-      unless: :admin_permissions_enabled?
-    before_action :ensure_service_admin,
-      only: [:new, :create, :destroy],
-      unless: :admin_permissions_enabled?
-
     def index
       @payroll_runs = PayrollRun.order(created_at: :desc)
     end

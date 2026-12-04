@@ -1,2 +1,0 @@
-class StudentLoansDataUploadPolicy < ServiceAdminPolicy
-end

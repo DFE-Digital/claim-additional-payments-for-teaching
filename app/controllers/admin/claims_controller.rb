@@ -1,8 +1,6 @@
 class Admin::ClaimsController < Admin::BaseAdminController
   include Pagy::Backend
 
-  before_action :ensure_service_operator
-
   def index
     @filter_form = Admin::ClaimsFilterForm.new(
       filters: filter_params,

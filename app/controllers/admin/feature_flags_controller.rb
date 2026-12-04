@@ -1,7 +1,5 @@
 module Admin
   class FeatureFlagsController < BaseAdminController
-    before_action :ensure_service_operator, unless: :admin_permissions_enabled?
-
     permissions \
       update: "journeys.write"
 

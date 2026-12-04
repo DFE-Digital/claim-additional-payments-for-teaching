@@ -1,2 +1,0 @@
-class SchoolWorkforceCensusDataUploadPolicy < ServiceAdminPolicy
-end

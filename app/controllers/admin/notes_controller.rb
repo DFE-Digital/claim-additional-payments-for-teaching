@@ -1,7 +1,5 @@
 module Admin
   class NotesController < BaseAdminController
-    before_action :ensure_service_operator
-
     def index
       @claim = Claim.find(params[:claim_id])
       @notes = @claim.notes.includes(:created_by).order(created_at: :desc)

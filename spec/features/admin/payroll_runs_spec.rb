@@ -10,7 +10,7 @@ RSpec.describe "Admin payroll runs", type: :feature do
 
         visit new_admin_payroll_run_path
 
-        expect(page).to have_http_status(:unauthorized)
+        expect(page).to have_http_status(:forbidden)
         expect(page).to have_text("Not authorised")
       end
     end

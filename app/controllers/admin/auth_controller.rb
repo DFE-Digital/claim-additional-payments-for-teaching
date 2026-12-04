@@ -49,7 +49,7 @@ module Admin
         user_id: admin&.dfe_sign_in_id,
         organisation_id: nil,
         organisation_ukprn: nil,
-        role_codes: admin&.role_codes || params[:roles]
+        role_codes: admin&.role_codes
       )
     end
   end

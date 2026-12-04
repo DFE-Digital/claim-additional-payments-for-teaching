@@ -1,17 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Admin service CSV upload permissions" do
-  def sign_in_as_operator_with_grants(*permissions)
-    operator = sign_in_as_service_operator
-
-    permissions.each do |permission|
-      create(:admin_permissions_grant, user: operator, permission: permission)
-    end
-  end
-
   def sign_in_with_permissions(*permissions)
-    FeatureFlag.enable!(:admin_permissions)
-
     admin = create(:dfe_signin_user, :service_admin)
 
     permissions.each do |permission|
@@ -36,17 +26,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "TPS data uploads" do
     describe "#new" do
       def perform_request = get new_admin_tps_data_upload_path
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
@@ -76,17 +55,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           params: {tps_data_upload: {file: csv_upload(csv)}}
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -108,17 +76,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "student loans data uploads" do
     describe "#new" do
       def perform_request = get new_admin_student_loans_data_upload_path
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
@@ -148,17 +105,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           params: {student_loans_data_upload: {file: csv_upload(csv)}}
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -181,17 +127,6 @@ RSpec.describe "Admin service CSV upload permissions" do
     describe "#new" do
       def perform_request
         get new_admin_school_workforce_census_data_upload_path
-      end
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
       end
 
       it "is forbidden without service_csv_uploads.write" do
@@ -224,17 +159,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -256,17 +180,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "qualification report uploads" do
     describe "#new" do
       def perform_request = get new_admin_qualification_report_upload_path
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
@@ -295,17 +208,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -328,17 +230,6 @@ RSpec.describe "Admin service CSV upload permissions" do
     describe "#new" do
       def perform_request
         get new_admin_dqt_higher_education_qualification_upload_path
-      end
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
       end
 
       it "is forbidden without service_csv_uploads.write" do
@@ -370,17 +261,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -402,17 +282,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "fraud risk CSV uploads" do
     describe "#new" do
       def perform_request = get new_admin_fraud_risk_csv_upload_path
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
@@ -441,17 +310,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -473,14 +331,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "fraud risk CSV download" do
     describe "#show" do
       def perform_request = get admin_fraud_risk_csv_download_path(:csv)
-
-      it "is allowed for operators without grants when the flag is off" do
-        sign_in_as_service_operator
-
-        perform_request
-
-        expect(response).to have_http_status(:ok)
-      end
 
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")
@@ -511,14 +361,6 @@ RSpec.describe "Admin service CSV upload permissions" do
     describe "#show" do
       def perform_request = get admin_eligible_ey_providers_path
 
-      it "is allowed for operators without grants when the flag is off" do
-        sign_in_as_service_operator
-
-        perform_request
-
-        expect(response).to have_http_status(:ok)
-      end
-
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")
 
@@ -547,16 +389,6 @@ RSpec.describe "Admin service CSV upload permissions" do
 
         post admin_eligible_ey_providers_path,
           params: {eligible_ey_providers_upload: {file: csv_upload(csv)}}
-      end
-
-      it "is allowed for operators without grants when the flag is off" do
-        sign_in_as_service_operator
-
-        perform_request
-
-        expect(response).to redirect_to(
-          edit_admin_journey_configuration_path(journey_configuration)
-        )
       end
 
       it "is forbidden without service_csv_uploads.write" do
@@ -600,17 +432,6 @@ RSpec.describe "Admin service CSV upload permissions" do
 
       def perform_request = get admin_eligible_eytfi_providers_path
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")
 
@@ -637,17 +458,6 @@ RSpec.describe "Admin service CSV upload permissions" do
               file: fixture_csv("eligible_eytfi_providers.csv")
             }
           }
-      end
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
       end
 
       it "is forbidden without service_csv_uploads.write" do
@@ -685,17 +495,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")
 
@@ -722,17 +521,6 @@ RSpec.describe "Admin service CSV upload permissions" do
               file: fixture_csv("eligible_fe_providers.csv")
             }
           }
-      end
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
       end
 
       it "is forbidden without service_csv_uploads.write" do
@@ -777,17 +565,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")
 
@@ -818,17 +595,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -852,17 +618,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "claimant flags CSV uploads" do
     describe "#new" do
       def perform_request = get new_admin_claimant_flags_csv_upload_path
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
@@ -910,17 +665,6 @@ RSpec.describe "Admin service CSV upload permissions" do
           }
       end
 
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-
       it "is forbidden without service_csv_uploads.write" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.read")
 
@@ -942,17 +686,6 @@ RSpec.describe "Admin service CSV upload permissions" do
   describe "claimant flags CSV download" do
     describe "#show" do
       def perform_request = get admin_claimant_flags_csv_download_path(:csv)
-
-      it "is denied to operators when the flag is off, even with grants" do
-        sign_in_as_operator_with_grants(
-          "service_csv_uploads.read",
-          "service_csv_uploads.write"
-        )
-
-        perform_request
-
-        expect(response).to have_http_status(:unauthorized)
-      end
 
       it "is forbidden without service_csv_uploads.read" do
         sign_in_with_permissions("admin.read", "service_csv_uploads.write")

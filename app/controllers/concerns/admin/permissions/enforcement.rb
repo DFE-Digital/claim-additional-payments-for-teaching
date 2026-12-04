@@ -8,9 +8,7 @@ module Admin
           instance_writer: false,
           default: {}.freeze
 
-        before_action :ensure_permitted, if: :admin_permissions_enabled?
-
-        helper_method :admin_permitted?
+        before_action :ensure_permitted
       end
 
       class_methods do
@@ -22,14 +20,6 @@ module Admin
       end
 
       private
-
-      def admin_permissions_enabled?
-        FeatureFlag.enabled?(:admin_permissions)
-      end
-
-      def admin_permitted?(permission)
-        Admin::Permissions.permitted?(current_admin, permission)
-      end
 
       def ensure_permitted
         return if current_admin.permitted?(required_permission)

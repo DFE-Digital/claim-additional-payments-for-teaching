@@ -4,8 +4,6 @@ module Admin
       edit: "permissions.write",
       update: "permissions.write"
 
-    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
-
     def edit
       @form = Admin::Permissions::GrantsForm.new(editor: current_admin)
     end

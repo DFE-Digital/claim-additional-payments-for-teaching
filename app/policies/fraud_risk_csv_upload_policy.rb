@@ -1,2 +1,0 @@
-class FraudRiskCsvUploadPolicy < ServiceAdminPolicy
-end
