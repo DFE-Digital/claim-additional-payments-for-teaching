@@ -2,8 +2,6 @@ module Admin
   module Claims
     module EmploymentHistory
       class EmploymentsController < Admin::BaseAdminController
-        before_action :ensure_service_operator
-
         def new
           @form = CreateEmploymentForm.new(claim)
         end

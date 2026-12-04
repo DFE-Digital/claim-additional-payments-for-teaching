@@ -361,14 +361,10 @@ class Admin::AmendmentForm
   end
 
   def bank_account_details_editable?
-    admin_permitted?("bank_account_details.write")
+    admin_user.permitted?("bank_account_details.write")
   end
 
   def banking_name_editable?
-    admin_permitted?("banking_name.write")
-  end
-
-  def admin_permitted?(permission)
-    Admin::Permissions.permitted?(admin_user, permission)
+    admin_user.permitted?("banking_name.write")
   end
 end

@@ -6,8 +6,6 @@ RSpec.describe "Admin default permissions" do
   # An admin with DfE Sign-in access who hasn't been given any permissions.
   let(:admin) { create(:dfe_signin_user, :service_operator) }
 
-  before { FeatureFlag.enable!(:admin_permissions) }
-
   def grant(permission)
     create(:admin_permissions_grant, user: admin, permission: permission)
   end
@@ -101,21 +99,6 @@ RSpec.describe "Admin default permissions" do
       get admin_claims_path
 
       expect(response).to have_http_status(:forbidden)
-    end
-  end
-
-  context "when the admin_permissions feature flag is disabled" do
-    before do
-      FeatureFlag.disable!(:admin_permissions)
-      sign_in_with_admin(admin)
-    end
-
-    it "allows access by role alone" do
-      get admin_claims_path
-      expect(response).to have_http_status(:ok)
-
-      patch admin_claim_hold_path(claim), params: {hold: {body: "test"}}
-      expect(claim.reload).to be_held
     end
   end
 end

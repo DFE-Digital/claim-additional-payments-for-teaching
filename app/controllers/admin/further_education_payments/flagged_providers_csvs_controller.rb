@@ -1,8 +1,6 @@
 module Admin
   module FurtherEducationPayments
     class FlaggedProvidersCsvsController < Admin::BaseAdminController
-      before_action :ensure_service_operator, unless: :admin_permissions_enabled?
-
       permissions \
         update: "service_csv_uploads.write"
 

@@ -1,7 +1,5 @@
 module Admin
   class EarlyYearsProvidersController < Admin::BaseAdminController
-    before_action :ensure_service_operator
-
     def index
       scope = Policies::EarlyYearsPayments::EligibleEyProvider
         .joins(

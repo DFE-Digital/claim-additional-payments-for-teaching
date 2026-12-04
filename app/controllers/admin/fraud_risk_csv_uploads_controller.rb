@@ -4,8 +4,6 @@ module Admin
       new: "service_csv_uploads.write",
       create: "service_csv_uploads.write"
 
-    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
-
     rate_limit(
       to: 1,
       within: 30.seconds,

@@ -4,7 +4,6 @@ module Admin
 
     include DfE::Analytics::Requests
     include HttpAuthConcern
-    include Pundit::Authorization
 
     layout "admin"
 
@@ -18,13 +17,7 @@ module Admin
 
     helper_method :admin_signed_in?, :admin_timeout_in_minutes
 
-    rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
     private
-
-    def user_not_authorized
-      render "admin/auth/failure", status: :unauthorized
-    end
 
     def ensure_authenticated_user
       if current_admin.null_user?
@@ -42,18 +35,6 @@ module Admin
       admin_user
     end
     helper_method :current_admin
-
-    def pundit_user
-      current_admin
-    end
-
-    def ensure_service_operator
-      authorize :service_operator
-    end
-
-    def ensure_service_admin
-      authorize :service_admin
-    end
 
     def update_last_seen_at
       session[:admin_last_seen_at] = Time.zone.now

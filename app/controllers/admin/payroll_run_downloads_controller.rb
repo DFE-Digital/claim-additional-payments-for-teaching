@@ -1,5 +1,4 @@
 class Admin::PayrollRunDownloadsController < Admin::BaseAdminController
-  before_action :ensure_service_admin, unless: :admin_permissions_enabled?
   before_action :find_payroll_run
   before_action :ensure_download_has_been_triggered, only: :show
 

@@ -105,13 +105,20 @@ module FeatureHelpers
   end
 
   def sign_in_as_service_operator
-    user = create(:dfe_signin_user)
+    user = create(
+      :dfe_signin_user,
+      granted_permissions: %w[admin.read admin.write]
+    )
     sign_in_to_admin_with_role(DfeSignIn::User::SERVICE_OPERATOR_DFE_SIGN_IN_ROLE_CODE, user.dfe_sign_in_id)
     user
   end
 
   def sign_in_as_service_admin
-    user = create(:dfe_signin_user, :service_admin)
+    user = create(
+      :dfe_signin_user,
+      :service_admin,
+      granted_permissions: Admin::Permissions::ALL
+    )
     sign_in_to_admin_with_role(user.role_codes, user.dfe_sign_in_id)
     user
   end

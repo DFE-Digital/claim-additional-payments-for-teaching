@@ -1,6 +1,4 @@
 class Admin::AssignmentsController < Admin::BaseAdminController
-  before_action :ensure_service_operator
-
   def show
     @claim = Claim.find(params[:claim_id])
     @form = Admin::Claims::AssignmentForm.new(all_params)

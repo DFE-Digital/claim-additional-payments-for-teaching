@@ -1,5 +1,4 @@
 class Admin::TasksController < Admin::BaseAdminController
-  before_action :ensure_service_operator
   before_action :load_claim
   before_action :ensure_task_has_not_already_been_completed, only: [:create]
   before_action :load_matching_claims, only: [:show, :create], if: :load_matching_claims?

@@ -4,6 +4,14 @@ RSpec.feature "Admin user session timeout", js: true, flaky: true do
   let(:one_second_in_minutes) { 1 / 60.to_f }
   let(:two_seconds_in_minutes) { 2 / 60.to_f }
 
+  let!(:admin) do
+    create(
+      :dfe_signin_user,
+      :service_operator,
+      granted_permissions: %w[admin.read admin.write]
+    )
+  end
+
   before do
     allow(DfeSignIn::Config.instance).to receive(:bypass?).and_return(true)
 
@@ -13,7 +21,7 @@ RSpec.feature "Admin user session timeout", js: true, flaky: true do
     allow_any_instance_of(Admin::BaseAdminController).to receive(:timeout_warning_in_minutes) { one_second_in_minutes }
 
     visit admin_sign_in_path
-    click_button "Sign in as service operator (bypass DfE Sign-in)"
+    click_button "Sign in (bypass DfE Sign-in)"
   end
 
   scenario "Dialog warns user their session will timeout" do

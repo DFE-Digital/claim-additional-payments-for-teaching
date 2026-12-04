@@ -1,7 +1,13 @@
 require "rails_helper"
 
 RSpec.feature "Payroll run download" do
-  let(:admin) { create(:dfe_signin_user, :service_admin) }
+  let(:admin) do
+    create(
+      :dfe_signin_user,
+      :service_admin,
+      granted_permissions: %w[payroll.write]
+    )
+  end
 
   scenario "User can download a payroll run file" do
     sign_in_with_admin(admin)

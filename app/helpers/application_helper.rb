@@ -108,7 +108,6 @@ module ApplicationHelper
   end
 
   def permissions_nav_item
-    return unless FeatureFlag.enabled?(:admin_permissions)
     return unless current_admin.permitted?("permissions.write")
 
     {

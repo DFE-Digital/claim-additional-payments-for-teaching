@@ -1,6 +1,5 @@
 module Admin
   class PaymentsController < BaseAdminController
-    before_action :ensure_service_operator
     before_action :find_payroll_run, except: [:index, :show]
     before_action :find_payment, except: [:index, :show]
 
