@@ -23,10 +23,7 @@ module Reports
       "Nursery registered person",
       "Nursery registered person has ineligible nurseries",
       "Student loan plan",
-      "Decision",
-      "QA decision",
-      "Original rejection reasons",
-      "QA rejection reasons"
+      "Decisions"
     ].freeze
 
     def to_csv
@@ -65,12 +62,6 @@ module Reports
 
       hmrc_employments = employment_checker.send(:employments)
 
-      decisions = claim.decisions.sort_by(&:created_at)
-
-      original_decision = decisions.first
-
-      qa_decision = decisions.last if decisions.size > 1
-
       admin_site_link = Rails.application.routes.url_helpers.admin_claim_tasks_url(
         claim,
         host: "claim-additional-teaching-payment.service.gov.uk",
@@ -104,10 +95,7 @@ module Reports
         nursery.registered_person_name,
         ineligible_registered_person ? "TRUE" : "FALSE",
         student_loan_plan_status(claim.tasks.detect { it.name == "student_loan_plan" }),
-        decision_status(original_decision),
-        decision_status(qa_decision),
-        rejection_reasons(original_decision),
-        rejection_reasons(qa_decision)
+        decision_status(claim)
       ].map { |value| value.to_s.tr(",", " ") }
     end
 
@@ -159,20 +147,24 @@ module Reports
       end
     end
 
-    def decision_status(decision)
-      return "UNDECIDED" unless decision
+    def decision_status(claim)
+      decisions = claim.decisions.sort_by(&:created_at)
 
-      decision.approved ? "APPROVED" : "REJECTED"
-    end
+      decisions.map do |decision|
+        result = decision.approved ? "APPROVED" : "REJECTED"
 
-    def rejection_reasons(decision)
-      return "N/A" unless decision&.rejected?
+        outcome = decision.undone ? result + " (UNDONE)" : result
 
-      decision
-        .rejected_reasons
-        .select { |_, result| result.to_i == 1 }
-        .keys
-        .join(";")
+        created_at = decision.created_at.iso8601
+
+        rejection_reasons = decision
+          .rejected_reasons
+          .select { |_, result| result.to_i == 1 }
+          .keys
+          .join(" ")
+
+        [outcome, created_at, rejection_reasons].compact_blank.join(" ")
+      end.join("; ")
     end
   end
 end
