@@ -47,7 +47,13 @@ RSpec.describe Reports::EytrpBusinessAnalysis do
       create(:task, :automated, name: "employment", claim: claim, data: {"check" => "paye_reference", "passed" => true})
       create(:task, name: "provider_claim_count", claim: claim)
       allow(claim).to receive(:approvable?).and_return(true)
-      create(:decision, :approved, claim: claim)
+      create(
+        :decision,
+        :approved,
+        :undone,
+        claim: claim,
+        created_at: DateTime.new(2027, 1, 1, 0, 0, 0)
+      )
       create(
         :decision,
         :rejected,
@@ -58,7 +64,8 @@ RSpec.describe Reports::EytrpBusinessAnalysis do
           cant_verify_claimant_is_employed_at_setting: "1",
           duplicate_claim: "0",
           other_reason_only_used_in_exceptional_circumstances: "0"
-        }
+        },
+        created_at: DateTime.new(2027, 1, 1, 1, 0, 0)
       )
       create(:task, name: "student_loan_plan", claim: claim)
 
@@ -85,10 +92,7 @@ RSpec.describe Reports::EytrpBusinessAnalysis do
           "springfield childcare",
           "TRUE",
           "PASSED",
-          "APPROVED",
-          "REJECTED",
-          "N/A",
-          "claimant_withdrew_application;cant_verify_claimant_is_employed_at_setting"
+          "APPROVED (UNDONE) 2027-01-01T00:00:00+00:00; REJECTED 2027-01-01T01:00:00+00:00 claimant_withdrew_application cant_verify_claimant_is_employed_at_setting"
         ]
       ])
     end
@@ -108,8 +112,6 @@ RSpec.describe Reports::EytrpBusinessAnalysis do
       expect(rows["HMRC number of employments found"]).to eq(["0", "0"])
       expect(rows["provider_claim_count"]).to eq(["N/A", "N/A"])
       expect(rows["Student loan plan"]).to eq(["N/A", "N/A"])
-      expect(rows["Decision"]).to eq(["UNDECIDED", "UNDECIDED"])
-      expect(rows["QA decision"]).to eq(["UNDECIDED", "UNDECIDED"])
     end
   end
 end
