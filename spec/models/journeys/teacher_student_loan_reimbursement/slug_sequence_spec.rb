@@ -3,216 +3,122 @@ require "rails_helper"
 RSpec.describe Journeys::TeacherStudentLoanReimbursement::SlugSequence do
   before { create(:journey_configuration, :student_loans) }
 
-  subject(:slug_sequence) { described_class.new(journey_session) }
+  subject(:slugs) { described_class.new(journey_session).slugs }
 
-  let(:journey_session) do
-    build(
-      :student_loans_session,
-      answers: {
-        logged_in_with_tid: logged_in_with_tid,
-        details_check: details_check,
-        dqt_teacher_status: dqt_teacher_status,
-        qualifications_details_check: qualifications_details_check
-      }
-    )
+  let(:journey_session) { create(:student_loans_session, answers: answers) }
+
+  let(:answers) { {} }
+
+  let(:eligible_qts) do
+    {qts: {holdsFrom: "#{Policies::StudentLoans::POLICY_END_YEAR.start_year}-09-01"}}
   end
-  let(:logged_in_with_tid) { nil }
-  let(:details_check) { nil }
-  let(:qualifications_details_check) { nil }
-  let(:dqt_teacher_status) { nil }
 
-  describe "The sequence as defined by #slugs" do
-    it "asks for the NI number when Teacher Auth did not supply one" do
-      FeatureFlag.enable!(:student_loans_teacher_auth)
-      session = create(
-        :student_loans_session,
-        answers: {teacher_auth_national_insurance_number: nil}
-      )
+  describe "qualifications check" do
+    context "when TRS data has not been fetched" do
+      let(:answers) { {trs_data_fetched_at: nil} }
 
-      slugs = described_class.new(session).slugs
-
-      expect(slugs).to include("national-insurance-number")
-      expect(slugs).not_to include(
-        "confirm-national-insurance-number",
-        "personal-details"
-      )
-    end
-
-    it "asks to confirm the NI number when Teacher Auth supplied one" do
-      FeatureFlag.enable!(:student_loans_teacher_auth)
-      session = create(
-        :student_loans_session,
-        answers: {teacher_auth_national_insurance_number: "AB123456C"}
-      )
-
-      slugs = described_class.new(session).slugs
-
-      expect(slugs).to include("confirm-national-insurance-number")
-      expect(slugs).not_to include(
-        "national-insurance-number",
-        "personal-details"
-      )
-    end
-
-    it "asks about the NI number straight after checking qualifications" do
-      FeatureFlag.enable!(:student_loans_teacher_auth)
-      session = create(
-        :student_loans_session,
-        answers: {teacher_auth_national_insurance_number: nil}
-      )
-
-      slugs = described_class.new(session).slugs
-
-      expect(slugs.index("national-insurance-number")).to eq(
-        slugs.index("qualifications-check") + 1
-      )
-    end
-
-    it "keeps the personal details page on the legacy route" do
-      FeatureFlag.disable!(:student_loans_teacher_auth)
-      session = build(:student_loans_session)
-
-      slugs = described_class.new(session).slugs
-
-      expect(slugs).to include("personal-details")
-      expect(slugs).not_to include(
-        "national-insurance-number",
-        "confirm-national-insurance-number"
-      )
-    end
-
-    it "excludes “current-school” if the claimant still works at the school they are claiming against" do
-      journey_session.answers.employment_status = :claim_school
-
-      expect(slug_sequence.slugs).not_to include("current-school")
-    end
-
-    context "when 'provide_mobile_number' is 'No'" do
-      it "excludes the 'mobile-number' slug" do
-        journey_session.answers.provide_mobile_number = false
-
-        expect(slug_sequence.slugs).not_to include("mobile-number")
-      end
-
-      it "excludes the 'mobile-verification' slug" do
-        journey_session.answers.provide_mobile_number = false
-
-        expect(slug_sequence.slugs).not_to include("mobile-verification")
+      it "waits for the TRS data straight after sign in" do
+        expect(slugs.first(2)).to eq(["sign-in", "qualifications-check"])
       end
     end
 
-    context "when 'provide_mobile_number' is 'Yes'" do
-      it "includes the 'mobile-number' slug" do
-        journey_session.answers.provide_mobile_number = true
+    context "when TRS data has been fetched" do
+      let(:answers) { {trs_data_fetched_at: Time.current} }
 
-        expect(slug_sequence.slugs).to include("mobile-number")
-      end
-
-      it "includes the 'mobile-verification' slug" do
-        journey_session.answers.provide_mobile_number = true
-
-        expect(slug_sequence.slugs).to include("mobile-verification")
-      end
+      it { is_expected.not_to include("qualifications-check") }
     end
+  end
 
-    context "when Teacher ID is disabled on the policy configuration" do
-      before do
-        Journeys::TeacherStudentLoanReimbursement.configuration.update!(
-          teacher_id_enabled: false
+  describe "national insurance number" do
+    context "when Teacher Auth did not supply one" do
+      let(:answers) { {teacher_auth_national_insurance_number: nil} }
+
+      it "asks for it straight after checking qualifications" do
+        expect(slugs.index("national-insurance-number")).to eq(
+          slugs.index("qualifications-check") + 1
         )
       end
 
-      it "removes the Teacher ID-dependant slugs" do
-        slugs = %w[sign-in-or-continue reset-claim qualification-details select-email select-mobile]
-        expect(slug_sequence.slugs).not_to include(*slugs)
-      end
+      it { is_expected.not_to include("confirm-national-insurance-number") }
     end
 
-    context "when logged_in_with_tid and details_check are true" do
-      let(:logged_in_with_tid) { true }
-      let(:details_check) { true }
-      let(:qts_award_date) { "test" }
+    context "when Teacher Auth supplied one" do
+      let(:answers) { {teacher_auth_national_insurance_number: "AB123456C"} }
 
-      before do
-        allow(Policies::StudentLoans::DqtRecord).to receive(:new).and_return(
-          instance_double(
-            "Policies::StudentLoans::DqtRecord",
-            qts_award_date: qts_award_date,
-            has_no_data_for_claim?: false
-          )
+      it "asks to confirm it straight after checking qualifications" do
+        expect(slugs.index("confirm-national-insurance-number")).to eq(
+          slugs.index("qualifications-check") + 1
         )
       end
 
-      context "when DQT returns some data" do
-        let(:dqt_teacher_status) { {test: true} }
+      it { is_expected.not_to include("national-insurance-number") }
+    end
+  end
 
-        it "adds the qualification details page" do
-          expect(slug_sequence.slugs).to include("qualification-details")
-        end
+  describe "qualification details" do
+    context "when TRS returned a QTS award date" do
+      let(:answers) { {dqt_teacher_status: eligible_qts} }
 
-        context "when the DQT payload is missing all required data" do
-          let(:dqt_teacher_status) { {} }
-
-          it "removes the qualification details page" do
-            expect(slug_sequence.slugs).not_to include("qualification-details")
-          end
-
-          it "does not remove the relevant pages" do
-            expect(slug_sequence.slugs).to include("qts-year")
-          end
-        end
-      end
-
-      context "when the DQT payload is empty" do
-        let(:dqt_teacher_status) { {} }
-
-        it "removes the qualification details page" do
-          expect(slug_sequence.slugs).not_to include("qualification-details")
-        end
-      end
-
-      context "when the user confirmed DQT data is correct" do
-        let(:qualifications_details_check) { true }
-        let(:dqt_teacher_status) { {test: true} }
-
-        context "when the DQT record contains all required data" do
-          it "removes the qualification questions" do
-            expect(slug_sequence.slugs).not_to include("qts-year")
-          end
-        end
-
-        context "when the DQT payload is missing some data" do
-          let(:qts_award_date) { nil }
-
-          it "does not remove the relevant pages" do
-            expect(slug_sequence.slugs).to include("qts-year")
-          end
-        end
-      end
-
-      context "when the user confirmed DQT data is incorrect" do
-        let(:qualifications_details_check) { false }
-
-        it "adds the qualification questions" do
-          expect(slug_sequence.slugs).to include("qts-year")
-        end
-      end
+      it { is_expected.to include("qualification-details") }
     end
 
-    context "when logged_in_with_tid is false" do
-      let(:logged_in_with_tid) { false }
+    context "when TRS returned no QTS award date" do
+      let(:answers) { {dqt_teacher_status: {}} }
 
-      it "removes the qualification details page" do
-        expect(slug_sequence.slugs).not_to include("qualification-details")
-      end
+      it { is_expected.not_to include("qualification-details") }
+      it { is_expected.to include("qts-year") }
     end
 
-    context "when logged_in_with_tid is nil" do
-      let(:logged_in_with_tid) { nil }
-
-      it "does not add the qualification details page" do
-        expect(slug_sequence.slugs).not_to include("qualification-details")
+    context "when the claimant confirmed their qualification details" do
+      let(:answers) do
+        {dqt_teacher_status: eligible_qts, qualifications_details_check: true}
       end
+
+      it { is_expected.not_to include("qts-year") }
+    end
+
+    context "when the claimant said their qualification details are wrong" do
+      let(:answers) do
+        {dqt_teacher_status: eligible_qts, qualifications_details_check: false}
+      end
+
+      it { is_expected.to include("qts-year") }
+    end
+  end
+
+  describe "current school" do
+    context "when the claimant still works at the school they claim for" do
+      let(:answers) { {employment_status: :claim_school} }
+
+      it { is_expected.not_to include("current-school") }
+    end
+  end
+
+  describe "email" do
+    context "when Teacher Auth supplied an email address" do
+      let(:answers) { {teacher_auth_email: "test@example.com"} }
+
+      it { is_expected.to include("select-email") }
+    end
+
+    context "when Teacher Auth did not supply an email address" do
+      let(:answers) { {teacher_auth_email: nil} }
+
+      it { is_expected.not_to include("select-email") }
+    end
+  end
+
+  describe "mobile number" do
+    context "when the claimant does not want to provide a mobile number" do
+      let(:answers) { {provide_mobile_number: false} }
+
+      it { is_expected.not_to include("mobile-number", "mobile-verification") }
+    end
+
+    context "when the claimant wants to provide a mobile number" do
+      let(:answers) { {provide_mobile_number: true} }
+
+      it { is_expected.to include("mobile-number", "mobile-verification") }
     end
   end
 end

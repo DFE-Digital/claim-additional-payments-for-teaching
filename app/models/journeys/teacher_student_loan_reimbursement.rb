@@ -32,7 +32,6 @@ module Journeys
         StillTeachingTpsForm,
         LeadershipPositionForm,
         MostlyPerformedLeadershipDutiesForm,
-        ResetClaimForm,
         SelectClaimSchoolForm,
         SelectHomeAddressForm,
         EligibilityConfirmedForm,

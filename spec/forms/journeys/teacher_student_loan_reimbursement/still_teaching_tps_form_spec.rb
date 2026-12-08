@@ -9,11 +9,7 @@ RSpec.describe Journeys::TeacherStudentLoanReimbursement::StillTeachingTpsForm, 
   let(:journey_session) do
     create(
       :student_loans_session,
-      answers: {
-        teacher_id_user_info: {
-          trn: "1234567"
-        }
-      }
+      answers: {teacher_auth_teacher_reference_number: "1234567"}
     )
   end
 

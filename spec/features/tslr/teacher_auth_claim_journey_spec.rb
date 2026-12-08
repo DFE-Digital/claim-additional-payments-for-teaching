@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Student loans claim with Teacher Auth", feature_flag: [:student_loans_teacher_auth] do
+RSpec.describe "Student loans claim with Teacher Auth" do
   let(:qts_year) do
     AcademicYear.current.start_year - Policies::StudentLoans::ACADEMIC_YEARS_QUALIFIED_TEACHERS_CAN_CLAIM_FOR
   end

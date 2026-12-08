@@ -1,28 +1,20 @@
 require "rails_helper"
 
-RSpec.feature "TSLR journey with Teacher ID email check" do
-  include OmniauthMockHelper
+RSpec.feature "TSLR journey with Teacher Auth email check" do
   include StudentLoansHelper
 
-  # create a school eligible for ECP and Targeted Retention Incentive so can walk the whole journey
   let!(:journey_configuration) { create(:journey_configuration, :student_loans) }
   let!(:school) { create(:school, :student_loans_eligible) }
-  let(:trn) { 1234567 }
-  let(:date_of_birth) { "1981-01-01" }
-  let(:nino) { "AB123123A" }
   let(:email) { "kelsie.oberbrunner@example.com" }
   let(:new_email) { "new.email@example" }
   let(:postcode) { "SO16 9FX" }
 
   before do
     freeze_time
-    set_mock_auth(trn, {date_of_birth:, nino:})
-    stub_dqt_empty_response(trn:)
     mock_address_details_address_data
   end
 
   after do
-    set_mock_auth(nil)
     travel_back
   end
 
@@ -36,7 +28,7 @@ RSpec.feature "TSLR journey with Teacher ID email check" do
     choose email
     click_on "Continue"
 
-    expect(page).to have_text(I18n.t("forms.select_mobile_form.questions.which_number"))
+    expect(page).to have_text(I18n.t("questions.provide_mobile_number"))
 
     session = Journeys::TeacherStudentLoanReimbursement::Session.order(created_at: :desc).last
     answers = session.answers
@@ -113,26 +105,8 @@ RSpec.feature "TSLR journey with Teacher ID email check" do
   end
 
   def navigate_to_check_email_page(school:)
-    visit landing_page_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-
-    # - Landing (start)
-    expect(page).to have_text(I18n.t("student_loans.landing_page"))
-    click_on "Start now"
-
-    expect(page).to have_text("Use DfE Identity to sign in")
-    click_on "Continue with DfE Identity"
-
-    # - Teacher details page
-    expect(page).to have_text(I18n.t("questions.check_and_confirm_details"))
-    expect(page).to have_text(I18n.t("questions.details_correct"))
-
-    choose "Yes"
-    click_on "Continue"
-
-    # - Select qts year
-    expect(page).to have_text(I18n.t("student_loans.forms.qts_year.questions.qts_award_year"))
+    start_student_loans_claim_with_teacher_auth(email: email)
     choose_qts_year
-    click_on "Continue"
 
     # - Which school do you teach at
     expect(page).to have_text(I18n.t("student_loans.forms.claim_school.questions.claim_school", financial_year: Policies::StudentLoans.current_financial_year))
@@ -164,8 +138,6 @@ RSpec.feature "TSLR journey with Teacher ID email check" do
     expect(page).to have_text("How we will use the information you provide")
     expect(page).to have_text("the Student Loans Company")
     click_on "Continue"
-
-    # - Personal details - skipped
 
     # - Student loan amount details
     expect(page).to have_title(I18n.t("student_loans.questions.student_loan_amount"))

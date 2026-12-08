@@ -5,15 +5,12 @@ module Journeys
       include Policies::StudentLoans::PresenterMethods
       include ActiveSupport::NumberHelper
 
+      # Personal details and TRN come from Teacher Auth and can't be changed
       def identity_answers
-        if FeatureFlag.enabled?(:student_loans_teacher_auth)
-          super.reject do |label, answer, slug|
-            slug.in? %w[personal-details teacher-reference-number]
-          end.tap do |array|
-            array << national_insurance_number
-          end
-        else
-          super
+        super.reject do |label, answer, slug|
+          slug.in? %w[personal-details teacher-reference-number]
+        end.tap do |array|
+          array << national_insurance_number
         end
       end
 
