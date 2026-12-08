@@ -592,7 +592,7 @@ shared:
     - updated_at # datetime, when this feedback record was updated
     - journey # string, which journey this feedback relates to
   :admin_permissions_grants:
-    - id # uuid, uniquely identifies this feedback
+    - id # uuid, uniquely identifies this permission grant
     - created_at # datetime, when the permission was created
     - granted_at # datetime, when the permission was granted
     - granted_by_id # uuid, FK to dfe_sign_in_users_table who granted the permission
