@@ -74,39 +74,6 @@ RSpec.describe Policies::TargetedRetentionIncentivePayments::StriDqtRecord do
     end
   end
 
-  describe "#qualification_eligible?" do
-    context "when eligible" do
-      let(:trs_data) do
-        {
-          routesToProfessionalStatuses: [
-            {
-              status: "Holds",
-              routeToProfessionalStatusType: {
-                name: Dqt::Matchers::General::QUALIFICATION_MATCHING_TYPE.values.flatten.sample
-              }
-            }
-          ]
-        }
-      end
-
-      it "returns truthy" do
-        expect(subject.qualification_eligible?).to be_truthy
-      end
-    end
-
-    context "when ineligible" do
-      let(:trs_data) do
-        {
-          routesToProfessionalStatuses: []
-        }
-      end
-
-      it "returns falsey" do
-        expect(subject.qualification_eligible?).to be_falsey
-      end
-    end
-  end
-
   describe "#subject_eligible?" do
     context "when eligible by code" do
       let(:trs_data) do

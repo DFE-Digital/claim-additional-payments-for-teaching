@@ -19,7 +19,7 @@ module Journeys
 
         return :incorrect_details if answers.correct_details == false
 
-        ineligible_course = dqt_record.record.found? && !(dqt_record.subject_eligible? && dqt_record.qualification_eligible?)
+        ineligible_course = dqt_record.record.found? && !dqt_record.subject_eligible?
         ineligible_degree = dqt_record.record.found? && !dqt_record.degree_code_eligible?
 
         if ineligible_course && ineligible_degree

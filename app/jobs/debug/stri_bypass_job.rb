@@ -12,7 +12,6 @@ module Debug
 
       ineligible_start_year = ineligible_options.reject(&:blank?).include?("ineligible-start-year")
       ineligible_subject = ineligible_options.reject(&:blank?).include?("ineligible-subject")
-      ineligible_qualification = ineligible_options.reject(&:blank?).include?("ineligible-qualification")
 
       training_subjects = if ineligible_subject
         [{
@@ -26,11 +25,7 @@ module Debug
         }]
       end
 
-      route_name = if ineligible_qualification
-        "Ineligible qualification route"
-      else
-        "Assessment Only"
-      end
+      route_name = "Assessment Only"
 
       holds_from = if ineligible_start_year
         "2000-01-01"

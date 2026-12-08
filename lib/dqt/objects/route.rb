@@ -45,11 +45,6 @@ module Dqt
       date_reader(holdsFrom)
     end
 
-    def eligible_stri_qualification?
-      eligible_qualification_names = Dqt::Matchers::General::QUALIFICATION_MATCHING_TYPE.values.flatten
-      eligible_qualification_names.include?(routeToProfessionalStatusType.name.downcase)
-    end
-
     def eligible_stri_subject_by_name?
       eligible_subject_names = Dqt::Matchers::TargetedRetentionIncentivePayments::ELIGIBLE_ITT_SUBJECTS.values.flatten.map(&:downcase)
       studied_subject_names = subjects.map(&:name).map(&:downcase)
