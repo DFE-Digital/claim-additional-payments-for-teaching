@@ -4,7 +4,8 @@ module Debug
       journey_session:,
       has_national_insurance_number:,
       national_insurance_number:,
-      ineligible_options:
+      ineligible_options:,
+      trn:
     )
       national_insurance_number_to_store = if has_national_insurance_number
         national_insurance_number
@@ -45,7 +46,7 @@ module Debug
             }],
             holdsFrom: holds_from
           },
-          trn: "3013822",
+          trn:,
           eyts: {
             routes: [{
               routeToProfessionalStatusType: {

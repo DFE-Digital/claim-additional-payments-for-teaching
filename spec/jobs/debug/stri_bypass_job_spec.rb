@@ -14,7 +14,8 @@ RSpec.describe Debug::StriBypassJob do
           journey_session:,
           has_national_insurance_number: true,
           national_insurance_number: "AB123456C",
-          ineligible_options: [""]
+          ineligible_options: [""],
+          trn: "1234567"
         )
 
         expect(journey_session.reload.answers.trs_data["nationalInsuranceNumber"]).to eql("AB123456C")
@@ -29,11 +30,26 @@ RSpec.describe Debug::StriBypassJob do
           journey_session:,
           has_national_insurance_number: false,
           national_insurance_number: "AB123456C",
-          ineligible_options: [""]
+          ineligible_options: [""],
+          trn: "1234567"
         )
 
         expect(journey_session.reload.answers.trs_data["nationalInsuranceNumber"]).to be_blank
       end
+    end
+
+    it "sets TRN" do
+      expect(journey_session.answers.trs_data).to be_nil
+
+      subject.perform(
+        journey_session:,
+        has_national_insurance_number: false,
+        national_insurance_number: "AB123456C",
+        ineligible_options: [""],
+        trn: "1234567"
+      )
+
+      expect(journey_session.reload.answers.trs_data["trn"]).to eql "1234567"
     end
   end
 end
