@@ -25,7 +25,7 @@ module Debug
         }]
       end
 
-      route_name = "Assessment Only"
+      route_name = "Foo"
 
       holds_from = if ineligible_start_year
         "2000-01-01"

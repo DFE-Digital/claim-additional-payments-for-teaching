@@ -25,6 +25,11 @@
         <% end %>
 
         <% journey_session.answers.dqt_record.record.held_routes_to_professional_statuses.each do |route| %>
+          <% summary_list.with_row do |row| %>
+            <% row.with_key { "Route name (Temporary)" } %>
+            <% row.with_value { route.name } %>
+          <% end %>
+
           <%= route.subjects.each do |subject| %>
             <% summary_list.with_row do |row| %>
               <% row.with_key { "ITT subject code" } %>
