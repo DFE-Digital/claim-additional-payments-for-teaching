@@ -18,7 +18,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_teaching_responsibilities: false,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -38,7 +40,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
             :further_education_payments_eligibility,
             further_education_teaching_start_year: "2023",
             provider_verification_teaching_start_year: "2020",
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -57,7 +61,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_half_teaching_hours: false,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -76,7 +82,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_half_timetabled_teaching_time: false,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -95,7 +103,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_performance_measures: true,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -114,7 +124,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_disciplinary_action: true,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -133,7 +145,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_teaching_qualification: "no_not_planned",
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -152,7 +166,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             provider_verification_continued_employment: false,
-            provider_verification_completed_at: 1.day.ago
+            provider_verification_completed_at: 1.day.ago,
+            teaching_hours_per_week: "more_than_20",
+            provider_verification_teaching_hours_per_week: "more_than_20"
           )
         end
 
@@ -492,7 +508,9 @@ RSpec.describe AutomatedChecks::ClaimVerifiers::FeProviderVerificationV2 do
           build(
             :further_education_payments_eligibility,
             :provider_verification_completed,
-            provider_verification_teaching_responsibilities: false
+            provider_verification_teaching_responsibilities: false,
+            provider_verification_teaching_hours_per_week: "more_than_20",
+            teaching_hours_per_week: "more_than_20"
           )
         end
 

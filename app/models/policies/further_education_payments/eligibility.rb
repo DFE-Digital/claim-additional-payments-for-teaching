@@ -235,15 +235,34 @@ module Policies
         provider_verification_teaching_hours_per_week == "less_than_2_5"
       end
 
+      TEACHING_HOURS_MATCH_RULES = {
+        #  claimant     provider
+        %w[more_than_20 more_than_20] => true,
+        %w[more_than_12 more_than_20] => true,
+        %w[between_2_5_and_12 more_than_20] => false,
+
+        %w[more_than_20 more_than_12] => true,
+        %w[more_than_12 more_than_12] => true,
+        %w[between_2_5_and_12 more_than_12] => false,
+
+        %w[more_than_20 between_2_5_and_12] => false,
+        %w[more_than_12 between_2_5_and_12] => false,
+        %w[between_2_5_and_12 between_2_5_and_12] => true,
+
+        %w[more_than_20 less_than_2_5] => false,
+        %w[more_than_12 less_than_2_5] => false,
+        %w[between_2_5_and_12 less_than_2_5] => false
+
+        # claimants can't submit a claim with less_than_2_5 hours
+      }
+
       def teaching_hours_mismatch?
-        (
-          provider_verification_teaching_hours_per_week == "between_2_5_and_12" &&
-          teaching_hours_per_week.in?(%w[more_than_20 more_than_12])
-        ) ||
-          (
-            teaching_hours_per_week == "between_2_5_and_12" &&
-            provider_verification_teaching_hours_per_week.in?(%w[more_than_12 more_than_20])
-          )
+        !TEACHING_HOURS_MATCH_RULES.fetch(
+          [
+            teaching_hours_per_week,
+            provider_verification_teaching_hours_per_week
+          ]
+        )
       end
 
       def previous_approved_claim
