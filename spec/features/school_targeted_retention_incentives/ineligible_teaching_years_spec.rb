@@ -119,6 +119,6 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     perform_enqueued_jobs
     click_button "Continue"
 
-    expect(page).to have_text "You are not eligible as teaching years exceeded"
+    expect(page).to have_text "You must have been awarded qualified teacher status (QTS) within the last 5 years to be eligible for a payment"
   end
 end

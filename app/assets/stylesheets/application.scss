@@ -29,3 +29,7 @@
 @use "components/contents_list";
 
 @import "@govuk-one-login/service-header/dist/styles/service-header-no-imports";
+
+.nowrap {
+  white-space: nowrap;
+}

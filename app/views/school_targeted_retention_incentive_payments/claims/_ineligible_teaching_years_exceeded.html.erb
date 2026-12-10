@@ -1,0 +1,14 @@
+<%= content_tag(:h1, @form.heading, class: "govuk-heading-xl") %>
+
+
+<p class="govuk-body">
+  You must have been awarded qualified teacher status (QTS) within the last 5 years to be eligible for a payment.
+</p>
+
+<p class="govuk-body">
+  For more information, check the eligibility criteria for <%= govuk_link_to "school targeted retention incentives", "https://www.gov.uk/guidance/targeted-retention-incentive-payments-for-school-teachers" %>.
+</p>
+
+<p class="govuk-body">
+  If you think this is wrong, email <%= govuk_mail_to I18n.t("school_targeted_retention_incentive_payments.support_email_address"), class: "nowrap" %>.
+</p>
