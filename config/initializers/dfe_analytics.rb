@@ -2,7 +2,7 @@ DfE::Analytics.configure do |config|
   # Whether to log events instead of sending them to BigQuery.
   #
   # config.log_only = true
-  config.log_only = (%w[development test].include?(ENV["RAILS_ENV"]) || ENV["ENVIRONMENT_NAME"] == "staging")
+  config.log_only = Rails.env.local? || Rails.env.review_app_like?
 
   # Whether to use ActiveJob or dispatch events immediately.
   #
@@ -41,7 +41,7 @@ DfE::Analytics.configure do |config|
   # enable analytics. You might want to hook this up to a feature flag or
   # environment variable.
   #
-  config.enable_analytics = proc { Rails.env.production? || ENV["ENVIRONMENT_NAME"].start_with?("review") }
+  config.enable_analytics = proc { Rails.env.production? }
 
   # Enable entity table check job
   #
@@ -58,6 +58,5 @@ DfE::Analytics.configure do |config|
   config.ignore_default_scope = true
 
   # Perform airbyte checks on startup and allow airbyte config generation
-  environment_name = ENV["ENVIRONMENT_NAME"].to_s
-  config.airbyte_enabled = environment_name.start_with?("review") || %w[test production].include?(environment_name)
+  config.airbyte_enabled = Rails.env.production? || Rails.env.test_app?
 end
