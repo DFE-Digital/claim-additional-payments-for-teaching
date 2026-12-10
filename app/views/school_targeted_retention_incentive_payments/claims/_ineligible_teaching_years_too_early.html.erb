@@ -1,0 +1,17 @@
+<%= content_tag(:h1, @form.heading, class: "govuk-heading-xl") %>
+
+<p class="govuk-body">
+You are not eligible for a targeted retention incentive payment because you were awarded qualified teacher status (QTS) or qualified teacher learning and skills (QTLS) status on or after 1 September <%= journey.configuration.current_academic_year.start_year %>.
+</p>
+
+<p class="govuk-body">
+  To claim this year, you must have been awarded QTS or QTLS before 1 September <%= journey.configuration.current_academic_year.start_year %>.
+</p>
+
+<p class="govuk-body">
+  For more information, check the eligibility criteria for <%= govuk_link_to "school targeted retention incentives", "https://www.gov.uk/guidance/targeted-retention-incentive-payments-for-school-teachers" %>.
+</p>
+
+<p class="govuk-body">
+  If you think this is wrong, email <%= govuk_mail_to I18n.t("school_targeted_retention_incentive_payments.support_email_address"), class: "nowrap" %>.
+</p>
