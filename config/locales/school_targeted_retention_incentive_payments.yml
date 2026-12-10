@@ -52,6 +52,7 @@ en:
           teaching_years_exceeded: You are not eligible as teaching years exceeded
           incorrect_details: You need to update your details before you submit a claim
           claim_cancelled: Claim cancelled
+          teaching_years_too_early: Too early
       current_school:
         question: What school do you teach at?
         errors:
