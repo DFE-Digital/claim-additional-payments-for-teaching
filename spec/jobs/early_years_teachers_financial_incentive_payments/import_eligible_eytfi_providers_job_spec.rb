@@ -529,7 +529,7 @@ RSpec.describe EarlyYearsTeachersFinancialIncentivePayments::ImportEligibleEytfi
       end
 
       context "when COPD is true" do
-        context "with missing URN, address and postcode" do
+        context "with missing address and postcode" do
           let(:row) do
             CSV::Row.new(
               described_class::HEADERS,
@@ -540,7 +540,7 @@ RSpec.describe EarlyYearsTeachersFinancialIncentivePayments::ImportEligibleEytfi
                 "",
                 "Some Town",
                 "",
-                "",
+                "1234567",
                 "TRUE",
                 "5",
                 "TRUE"
@@ -549,7 +549,7 @@ RSpec.describe EarlyYearsTeachersFinancialIncentivePayments::ImportEligibleEytfi
             )
           end
 
-          it "skips URN, address and postcode validation" do
+          it "skips address and postcode validation" do
             expect(subject).to be_valid
           end
         end
