@@ -30,7 +30,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
         "nationalInsuranceNumber" => "AB123456C",
         "emailAddress" => "john.doe@example.com",
         "qts" => {
-          "holdsFrom" => "2015-10-22"
+          "holdsFrom" => qts_award_date
         },
         "eyts" => {
           "holdsFrom" => "2015-10-22",
@@ -95,30 +95,65 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     )
   end
 
-  scenario "ineligible teaching years" do
-    visit landing_page_path(Journeys::SchoolTargetedRetentionIncentivePayments.routing_name)
-    expect(page).to have_text "Use this service to find out if you can get an early career teacher payment."
-    click_link "Start now"
+  context "when teaching years exceeded" do
+    let(:qts_award_date) { "2015-10-22" }
 
-    expect(page).to have_text "Enter the school name or postcode using at least 3 characters"
-    fill_in "What school do you teach at?", with: school.name
-    click_button "Continue"
+    scenario "ineligible teaching years" do
+      visit landing_page_path(Journeys::SchoolTargetedRetentionIncentivePayments.routing_name)
+      expect(page).to have_text "Use this service to find out if you can get an early career teacher payment."
+      click_link "Start now"
 
-    expect(page).to have_text "Select your school from the search results."
-    choose school.name
-    click_button "Continue"
+      expect(page).to have_text "Enter the school name or postcode using at least 3 characters"
+      fill_in "What school do you teach at?", with: school.name
+      click_button "Continue"
 
-    expect(page).to have_text "Do you spend at least half of your contracted"
-    choose "Yes"
-    click_button "Continue"
+      expect(page).to have_text "Select your school from the search results."
+      choose school.name
+      click_button "Continue"
 
-    expect(page).to have_text "You will need to sign in to your GOV.UK One Login account to apply"
-    click_button "Continue"
+      expect(page).to have_text "Do you spend at least half of your contracted"
+      choose "Yes"
+      click_button "Continue"
 
-    expect(page).to have_text "Querying teacher details"
-    perform_enqueued_jobs
-    click_button "Continue"
+      expect(page).to have_text "You will need to sign in to your GOV.UK One Login account to apply"
+      click_button "Continue"
 
-    expect(page).to have_text "You must have been awarded qualified teacher status (QTS) within the last 5 years to be eligible for a payment"
+      expect(page).to have_text "Querying teacher details"
+      perform_enqueued_jobs
+      click_button "Continue"
+
+      expect(page).to have_text "You must have been awarded qualified teacher status (QTS) within the last 5 years to be eligible for a payment"
+    end
+  end
+
+  context "when teaching years too early" do
+    let(:qts_award_date) { "#{Journeys::SchoolTargetedRetentionIncentivePayments.configuration.current_academic_year.end_year}-10-22" }
+
+    scenario "ineligible teaching years" do
+      visit landing_page_path(Journeys::SchoolTargetedRetentionIncentivePayments.routing_name)
+      expect(page).to have_text "Use this service to find out if you can get an early career teacher payment."
+      click_link "Start now"
+
+      expect(page).to have_text "Enter the school name or postcode using at least 3 characters"
+      fill_in "What school do you teach at?", with: school.name
+      click_button "Continue"
+
+      expect(page).to have_text "Select your school from the search results."
+      choose school.name
+      click_button "Continue"
+
+      expect(page).to have_text "Do you spend at least half of your contracted"
+      choose "Yes"
+      click_button "Continue"
+
+      expect(page).to have_text "You will need to sign in to your GOV.UK One Login account to apply"
+      click_button "Continue"
+
+      expect(page).to have_text "Querying teacher details"
+      perform_enqueued_jobs
+      click_button "Continue"
+
+      expect(page).to have_text "on or after 1 September"
+    end
   end
 end
