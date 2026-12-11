@@ -133,7 +133,20 @@ class Form
 
   def attributes_with_current_value
     attributes.each_with_object({}) do |(attribute, _), hash|
-      hash[attribute] = permitted_params[attribute]
+      if @attributes[attribute].type.is_a? ActiveModel::Type::Date
+        begin
+          hash[attribute] = Date.new(
+            permitted_params["#{attribute}(1i)"].to_i,
+            permitted_params["#{attribute}(2i)"].to_i,
+            permitted_params["#{attribute}(3i)"].to_i
+          )
+        rescue Date::Error
+          hash[attribute] = nil
+        end
+      else
+        hash[attribute] = permitted_params[attribute]
+      end
+
       next unless hash[attribute].nil?
 
       hash[attribute] = load_current_value(attribute)

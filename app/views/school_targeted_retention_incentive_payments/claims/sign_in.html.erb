@@ -46,6 +46,8 @@
           <%= f.govuk_radio_button :has_national_insurance_number, false, label: { text: "No" } %>
         <% end %>
 
+        <%= f.govuk_date_field :qts_award_date, legend: { text: "QTS/QTLS award date" } %>
+
         <%= f.govuk_collection_check_boxes :ineligible_options,
           @form.ineligible_checkbox_options,
           :id,

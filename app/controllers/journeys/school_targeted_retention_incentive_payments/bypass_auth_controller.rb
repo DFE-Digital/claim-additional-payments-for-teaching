@@ -14,7 +14,8 @@ module Journeys
               has_national_insurance_number: form.has_national_insurance_number,
               national_insurance_number: form.national_insurance_number,
               ineligible_options: form.ineligible_options,
-              trn: form.trn
+              trn: form.trn,
+              qts_award_date: form.qts_award_date
             )
 
           redirect_to claim_path(current_journey_routing_name, "query-teacher-details")

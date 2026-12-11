@@ -13,6 +13,7 @@ module Debug
         attribute :sub, :string
         attribute :has_national_insurance_number, :boolean
         attribute :national_insurance_number, :string
+        attribute :qts_award_date, :date
         attribute :ineligible_options, default: []
 
         def has_national_insurance_number?
@@ -29,6 +30,10 @@ module Debug
 
         def default_verified_date_of_birth
           rand(50.years.ago..20.years.ago).to_date
+        end
+
+        def default_qts_award_date
+          Date.new(AcademicYear.previous.start_year, 1, 2)
         end
 
         def default_trn
@@ -65,10 +70,6 @@ module Debug
 
         def ineligible_checkbox_options
           [
-            Form::Option.new(
-              id: "ineligible-start-year",
-              name: "Ineligible start year"
-            ),
             Form::Option.new(
               id: "ineligible-subject",
               name: "Ineligible subject"

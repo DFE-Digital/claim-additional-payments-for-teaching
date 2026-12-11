@@ -5,13 +5,13 @@ module Debug
       has_national_insurance_number:,
       national_insurance_number:,
       ineligible_options:,
-      trn:
+      trn:,
+      qts_award_date:
     )
       national_insurance_number_to_store = if has_national_insurance_number
         national_insurance_number
       end
 
-      ineligible_start_year = ineligible_options.reject(&:blank?).include?("ineligible-start-year")
       ineligible_subject = ineligible_options.reject(&:blank?).include?("ineligible-subject")
 
       training_subjects = if ineligible_subject
@@ -28,11 +28,7 @@ module Debug
 
       route_name = "Foo"
 
-      holds_from = if ineligible_start_year
-        "2000-01-01"
-      else
-        "2026-01-01"
-      end
+      holds_from = qts_award_date
 
       journey_session.answers.update!(
         trs_data: {
