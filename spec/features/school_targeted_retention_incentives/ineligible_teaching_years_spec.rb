@@ -119,14 +119,6 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     perform_enqueued_jobs
     click_button "Continue"
 
-    expect(page).to have_text "Is this your National Insurance number?"
-    choose "Yes"
-    click_button "Continue"
-
-    expect(page).to have_text "Teacher details"
-    choose "Yes"
-    click_button "Continue"
-
     expect(page).to have_text "You are not eligible as teaching years exceeded"
   end
 end

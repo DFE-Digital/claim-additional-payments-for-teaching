@@ -25,12 +25,6 @@ module Policies
         academic_year_awarded_qts.start_year >= current_academic_year.start_year
       end
 
-      def qualification_eligible?
-        record.held_routes_to_professional_statuses.any? do |route|
-          route.eligible_stri_qualification?
-        end
-      end
-
       def subject_eligible?
         record.held_routes_to_professional_statuses.any? do |route|
           route.eligible_stri_subject_by_code? || route.eligible_stri_subject_by_name?

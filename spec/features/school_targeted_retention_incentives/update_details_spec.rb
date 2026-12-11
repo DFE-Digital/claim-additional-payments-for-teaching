@@ -29,7 +29,9 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
         "dateOfBirth" => "1970-12-13",
         "nationalInsuranceNumber" => "AB123456C",
         "emailAddress" => "john.doe@example.com",
-        "qts" => nil,
+        "qts" => {
+          "holdsFrom" => "#{AcademicYear.previous.start_year}-10-22"
+        },
         "eyts" => {
           "holdsFrom" => "2015-10-22",
           "routes" => [
@@ -54,7 +56,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
             "holdsFrom" => "2015-10-22",
             "trainingStartDate" => "2014-09-30",
             "trainingEndDate" => nil,
-            "trainingSubjects" => [],
+            "trainingSubjects" => [{"name" => "Foo", "reference" => "F100"}],
             "trainingAgeSpecialism" => {
               "type" => "Range"
             },

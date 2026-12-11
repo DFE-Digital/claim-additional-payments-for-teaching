@@ -66,10 +66,6 @@ module Debug
         def ineligible_checkbox_options
           [
             Form::Option.new(
-              id: "ineligible-qualification",
-              name: "Ineligible qualification"
-            ),
-            Form::Option.new(
               id: "ineligible-start-year",
               name: "Ineligible start year"
             ),

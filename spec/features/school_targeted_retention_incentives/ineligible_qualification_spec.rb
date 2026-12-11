@@ -30,10 +30,10 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
         "nationalInsuranceNumber" => "AB123456C",
         "emailAddress" => "john.doe@example.com",
         "qts" => {
-          "holdsFrom" => "#{Date.today.year}-10-22"
+          "holdsFrom" => "#{AcademicYear.previous.start_year}-10-22"
         },
         "eyts" => {
-          "holdsFrom" => "#{Date.today.year}-10-22",
+          "holdsFrom" => "#{AcademicYear.previous.start_year}-10-22",
           "routes" => [
             {
               "routeToProfessionalStatusType" => {
@@ -58,7 +58,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
             "trainingEndDate" => nil,
             "trainingSubjects" => [
               {
-                name: "Computer Science",
+                name: "Foo",
                 reference: "123"
               }
             ],
@@ -117,14 +117,6 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
 
     expect(page).to have_text "Querying teacher details"
     perform_enqueued_jobs
-    click_button "Continue"
-
-    expect(page).to have_text "Is this your National Insurance number?"
-    choose "Yes"
-    click_button "Continue"
-
-    expect(page).to have_text "Teacher details"
-    choose "Yes"
     click_button "Continue"
 
     expect(page).to have_text "You are not eligible due to qualification"
