@@ -195,6 +195,8 @@ module EarlyYearsTeachersFinancialIncentivePayments
         return
       end
 
+      rows_by_urn = {}
+
       CSV.foreach(body_io, headers: true).with_index do |row, index|
         row_counter = index + 2
         parser = RowParser.new(row:)
@@ -205,6 +207,19 @@ module EarlyYearsTeachersFinancialIncentivePayments
           parser.errors.full_messages.each do |message|
             errors << "Row #{row_counter}: #{message}"
           end
+        end
+
+        urn = row["Provider URN"]
+
+        next if urn.blank?
+
+        if rows_by_urn.key?(urn)
+          invalid = true
+
+          errors << "Row #{row_counter}: Provider URN #{urn} is a " \
+            "duplicate of row #{rows_by_urn[urn]}"
+        else
+          rows_by_urn[urn] = row_counter
         end
       end
 
