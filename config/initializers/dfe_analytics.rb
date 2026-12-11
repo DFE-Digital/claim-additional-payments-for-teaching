@@ -2,7 +2,7 @@ DfE::Analytics.configure do |config|
   # Whether to log events instead of sending them to BigQuery.
   #
   # config.log_only = true
-  config.log_only = Rails.env.local? || Rails.env.review_app_like?
+  config.log_only = !Rails.env.production?
 
   # Whether to use ActiveJob or dispatch events immediately.
   #
@@ -58,5 +58,5 @@ DfE::Analytics.configure do |config|
   config.ignore_default_scope = true
 
   # Perform airbyte checks on startup and allow airbyte config generation
-  config.airbyte_enabled = Rails.env.production? || Rails.env.test_app?
+  config.airbyte_enabled = Rails.env.production?
 end
