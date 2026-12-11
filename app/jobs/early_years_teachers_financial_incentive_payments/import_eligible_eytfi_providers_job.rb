@@ -52,8 +52,7 @@ module EarlyYearsTeachersFinancialIncentivePayments
 
       validates "Provider URN",
         presence: true,
-        length: {in: 6..8},
-        unless: :copd?
+        length: {in: 6..8}
 
       validates "Provider name",
         presence: true
