@@ -75,13 +75,6 @@
       If you need to set up a GOV.UK One Login account, this can take 2 weeks.
     </p>
 
-    <% if journey_configuration.open_for_submissions? %>
-      <%= govuk_start_button(
-        text: "Start now",
-        href: new_claim_path(current_journey_routing_name, answers: { service_access_code: params[:service_access_code] })
-      ) %>
-    <% end %>
-
     <h2 class="govuk-heading-m">
       How long it takes to claim
     </h2>
@@ -129,5 +122,12 @@
     <p class="govuk-body">
       If you have any questions, email <%= govuk_mail_to t("school_targeted_retention_incentive_payments.feedback_email") %>.
     </p>
+
+    <% if journey_configuration.open_for_submissions? %>
+      <%= govuk_start_button(
+        text: "Start now",
+        href: new_claim_path(current_journey_routing_name, answers: { service_access_code: params[:service_access_code] })
+      ) %>
+    <% end %>
   </div>
 </div>
