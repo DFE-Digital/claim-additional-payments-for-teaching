@@ -44,7 +44,6 @@ module Journeys
         QueryTeacherDetailsForm,
         VerifyNationalInsuranceNumberForm,
         NationalInsuranceNumberForm,
-        TeacherDetailsForm,
         TeacherQualificationsForm,
         UploadEmploymentProofForm,
         ReviewEmploymentProofForm,

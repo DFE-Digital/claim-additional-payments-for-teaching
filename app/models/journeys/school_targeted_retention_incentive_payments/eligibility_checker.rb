@@ -17,8 +17,6 @@ module Journeys
         return :school_ineligible if indicated_ineligible_school?
         return :at_least_half_contracted_hours if not_at_least_half_contracted_hours?
 
-        return :incorrect_details if answers.correct_details == false
-
         ineligible_course = dqt_record.record.found? && !dqt_record.subject_eligible?
         ineligible_degree = dqt_record.record.found? && !dqt_record.degree_code_eligible?
 
