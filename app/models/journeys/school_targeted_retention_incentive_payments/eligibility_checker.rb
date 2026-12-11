@@ -18,8 +18,6 @@ module Journeys
         return :at_least_half_contracted_hours if not_at_least_half_contracted_hours?
         return :eligibility_criteria_not_met if eligibility_criteria_not_met?
 
-        return :incorrect_details if answers.correct_details == false
-
         ineligible_course = dqt_record.record.found? && !dqt_record.subject_eligible?
         ineligible_degree = dqt_record.record.found? && !dqt_record.degree_code_eligible?
 
