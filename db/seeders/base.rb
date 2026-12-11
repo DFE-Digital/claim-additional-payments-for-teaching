@@ -124,9 +124,33 @@ module Seeders
 
       admin_user = DfeSignIn::User.first
 
+      # 106653, Penistone Grammar School
+      # 135346, Sir Tom Finney Community High School
+      # 100053, Acland Burghley School
+      # 100006, Heath School
+      # 100049, Haverstock School
+      # 100050, Parliament Hill School
+      # 104018, Holly Lodge High School College of Science
+      # 104019, St Michael's Church of England High School
+      # 104259, St Thomas More Catholic School, Willenhall
+      # 108119, John Jamieson School
+      # 134865, Lansbury Bridge School
+      # 138697, New Bridge School
+
       csv_data = <<~CSV
         school_urn,award_amount
         106653,3000
+        135346,3000
+        100053,3000
+        100006,4000
+        100049,4000
+        100050,4000
+        104018,5000
+        104019,5000
+        104259,5000
+        108119,6000
+        134865,6000
+        138697,6000
       CSV
 
       file = Tempfile.new
