@@ -257,4 +257,119 @@ RSpec.describe Admin::AmendmentForm, type: :model do
       end
     end
   end
+
+  describe "bank details permissions" do
+    let(:claim) do
+      create(
+        :claim,
+        :submitted,
+        banking_name: "Old banking name",
+        bank_sort_code: "010203",
+        bank_account_number: "12345678"
+      )
+    end
+
+    # A service admin, so the old role check would allow every change.
+    let(:admin_user) { create(:dfe_signin_user, :service_admin) }
+
+    before { FeatureFlag.enable!(:admin_permissions) }
+
+    def grant(permission)
+      create(:admin_permissions_grant, user: admin_user, permission: permission)
+    end
+
+    def form_with(params)
+      described_class.new(
+        claim: claim,
+        admin_user: admin_user,
+        params: params.merge(notes: "made some changes")
+      )
+    end
+
+    context "when the user has no bank permissions" do
+      it "does not allow changing the bank account details" do
+        form = form_with(
+          bank_sort_code: "111213",
+          bank_account_number: "87654321"
+        )
+
+        expect(form).not_to be_valid
+        expect(form.errors[:bank_sort_code]).to include(
+          "You do not have permission to change the bank sort code"
+        )
+        expect(form.errors[:bank_account_number]).to include(
+          "You do not have permission to change the bank account number"
+        )
+      end
+
+      it "does not allow changing the banking name" do
+        form = form_with(banking_name: "New banking name")
+
+        expect(form).not_to be_valid
+        expect(form.errors[:banking_name]).to include(
+          "You do not have permission to change the banking name"
+        )
+      end
+
+      it "disables the bank fields" do
+        form = form_with({})
+
+        expect(form.field_disabled?(:bank_sort_code)).to be true
+        expect(form.field_disabled?(:bank_account_number)).to be true
+        expect(form.field_disabled?(:banking_name)).to be true
+      end
+    end
+
+    context "when the user has been granted bank_account_details.write" do
+      before { grant("bank_account_details.write") }
+
+      it "allows changing the bank account details" do
+        form = form_with(
+          bank_sort_code: "111213",
+          bank_account_number: "87654321"
+        )
+
+        expect(form).to be_valid
+
+        form.save
+
+        expect(claim.reload.bank_sort_code).to eq("111213")
+        expect(claim.bank_account_number).to eq("87654321")
+      end
+
+      it "does not allow changing the banking name" do
+        form = form_with(banking_name: "New banking name")
+
+        expect(form).not_to be_valid
+        expect(form.errors[:banking_name]).to include(
+          "You do not have permission to change the banking name"
+        )
+      end
+    end
+
+    context "when the user has been granted banking_name.write" do
+      before { grant("banking_name.write") }
+
+      it "allows changing the banking name" do
+        form = form_with(banking_name: "New banking name")
+
+        expect(form).to be_valid
+
+        expect { form.save }.to(
+          change { claim.reload.banking_name }
+            .from("Old banking name")
+            .to("New banking name")
+        )
+      end
+
+      it "does not allow changing the bank account details" do
+        form = form_with(bank_sort_code: "111213")
+
+        expect(form).not_to be_valid
+        expect(form.errors[:bank_sort_code]).to include(
+          "You do not have permission to change the bank sort code"
+        )
+      end
+    end
+  end
 end

@@ -1,0 +1,67 @@
+<% content_for(:page_title) { page_title("Admin permissions") } %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <h1 class="govuk-heading-xl">Admin permissions</h1>
+
+    <%= form_with(
+      url: admin_permissions_path,
+      method: :patch,
+      builder: GOVUKDesignSystemFormBuilder::FormBuilder
+    ) do |f| %>
+      <div class="overflow-x-auto">
+        <table class="govuk-table">
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th scope="col" class="govuk-table__header">Admin</th>
+              <% @form.permissions.each do |permission| %>
+                <th scope="col" class="govuk-table__header">
+                  <%= t("permissions.#{permission}") %>
+                </th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            <% @form.users.each do |user| %>
+              <tr class="govuk-table__row">
+                <th scope="row" class="govuk-table__header">
+                  <%= user.full_name.presence || user.email %>
+                  <span class="govuk-hint govuk-!-margin-bottom-0">
+                    <%= user.email %>
+                  </span>
+                </th>
+                <% @form.permissions.each do |permission| %>
+                  <% id = "grants-#{user.id}-#{permission.parameterize}" %>
+                  <td class="govuk-table__cell">
+                    <div class="govuk-checkboxes govuk-checkboxes--small">
+                      <div class="govuk-checkboxes__item">
+                        <%= check_box_tag(
+                          "grants[#{user.id}][]",
+                          permission,
+                          @form.granted?(user, permission),
+                          id: id,
+                          class: "govuk-checkboxes__input"
+                        ) %>
+                        <%= label_tag(
+                          id,
+                          class: "govuk-label govuk-checkboxes__label"
+                        ) do %>
+                          <span class="govuk-visually-hidden">
+                            <%= t("permissions.#{permission}") %> for
+                            <%= user.full_name.presence || user.email %>
+                          </span>
+                        <% end %>
+                      </div>
+                    </div>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <%= f.govuk_submit "Save permissions" %>
+    <% end %>
+  </div>
+</div>

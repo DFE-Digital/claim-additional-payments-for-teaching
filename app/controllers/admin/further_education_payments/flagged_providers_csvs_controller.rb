@@ -1,7 +1,10 @@
 module Admin
   module FurtherEducationPayments
     class FlaggedProvidersCsvsController < Admin::BaseAdminController
-      before_action :ensure_service_operator
+      before_action :ensure_service_operator, unless: :admin_permissions_enabled?
+
+      permissions \
+        update: "service_csv_uploads.write"
 
       def update
         @flagged_fe_providers_form = FlaggedProvidersCsvForm.new(form_params)

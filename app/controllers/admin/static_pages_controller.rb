@@ -1,5 +1,7 @@
 module Admin
   class StaticPagesController < BaseAdminController
+    skip_before_action :ensure_permitted
+
     def accessibility_statement
     end
 

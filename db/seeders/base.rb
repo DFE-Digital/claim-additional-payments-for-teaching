@@ -9,6 +9,9 @@ module Seeders
       puts "Seeding feature flags..."
       toggle_feature_flags
 
+      puts "Seeding admin users..."
+      seed_admin_users
+
       puts "Seeding journey configs..."
       create_journey_configurations
 
@@ -52,6 +55,45 @@ module Seeders
       FeatureFlag.enable!("fe_provider_dashboard")
       FeatureFlag.enable!("eytfi_journey")
       FeatureFlag.enable!("new_stri")
+    end
+
+    def seed_admin_users
+      create_admin_user(
+        dfe_sign_in_id: "seed-admin-all-permissions",
+        given_name: "All",
+        family_name: "Permissions",
+        email: "all.permissions@example.com",
+        role_codes: [
+          DfeSignIn::User::SERVICE_OPERATOR_DFE_SIGN_IN_ROLE_CODE,
+          DfeSignIn::User::SERVICE_ADMIN_DFE_SIGN_IN_ROLE_CODE
+        ],
+        permissions: Admin::Permissions::ALL
+      )
+
+      create_admin_user(
+        dfe_sign_in_id: "seed-admin-basic-permissions",
+        given_name: "Basic",
+        family_name: "Permissions",
+        email: "basic.permissions@example.com",
+        role_codes: [DfeSignIn::User::SERVICE_OPERATOR_DFE_SIGN_IN_ROLE_CODE],
+        permissions: %w[admin.read admin.write]
+      )
+    end
+
+    def create_admin_user(permissions:, **attributes)
+      user = DfeSignIn::User.create!(
+        user_type: "admin",
+        organisation_name: "Department for Education",
+        **attributes
+      )
+
+      permissions.each do |permission|
+        Admin::Permissions::Grant.create!(
+          user: user,
+          permission: permission,
+          granted_at: Time.zone.now
+        )
+      end
     end
 
     def seed_payroll_runs

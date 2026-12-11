@@ -1,5 +1,6 @@
 class Admin::CookiesController < Admin::BaseAdminController
   skip_before_action :ensure_authenticated_user
+  skip_before_action :ensure_permitted
 
   def accept
     cookies.encrypted[:accept_cookies] = {
