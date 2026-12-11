@@ -186,6 +186,34 @@ RSpec.describe EarlyYearsTeachersFinancialIncentivePayments::ImportEligibleEytfi
       end
     end
 
+    context "when the upload contains duplicate URNs" do
+      before do
+        rows = CSV.parse(file_upload.body, headers: true)
+        rows.each { |row| row["Provider URN"] = "511398" }
+        file_upload.update!(body: rows.to_csv)
+      end
+
+      it "does not create any records" do
+        expect {
+          subject.perform(file_upload)
+        }.not_to change(
+          Policies::
+            EarlyYearsTeachersFinancialIncentivePayments::
+            EligibleEytfiProvider,
+          :count
+        )
+      end
+
+      it "saves errors on file upload" do
+        subject.perform(file_upload)
+
+        expect(file_upload.reload.upload_errors).to eql([
+          "Row 3: Provider URN 511398 is a duplicate of row 2"
+        ])
+        expect(file_upload.completed_processing_at).to be_nil
+      end
+    end
+
     context "when incorrect headers" do
       let(:file_upload) do
         create(
