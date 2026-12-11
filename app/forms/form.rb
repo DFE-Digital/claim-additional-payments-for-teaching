@@ -140,7 +140,7 @@ class Form
             permitted_params["#{attribute}(2i)"].to_i,
             permitted_params["#{attribute}(3i)"].to_i
           )
-        rescue
+        rescue Date::Error
           hash[attribute] = nil
         end
       else
