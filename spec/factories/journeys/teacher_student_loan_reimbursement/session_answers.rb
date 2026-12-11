@@ -19,6 +19,13 @@ FactoryBot.define do
       teacher_reference_number { generate(:teacher_reference_number) }
     end
 
+    trait :with_teacher_auth do
+      teacher_auth_completed_at { Time.zone.now }
+      teacher_auth_teacher_reference_number { teacher_reference_number }
+      trs_data_fetched_at { Time.zone.now }
+      identity_confirmed_with_onelogin { true }
+    end
+
     trait :with_student_loan_amount_seen do
       student_loan_amount_seen { true }
     end
@@ -26,6 +33,8 @@ FactoryBot.define do
     trait :with_email_details do
       email_address { generate(:email_address) }
       email_verified { true }
+      # The claimant chose not to use the email address from Teacher Auth
+      email_address_check { false }
     end
 
     trait :with_mobile_details do
@@ -111,6 +120,8 @@ FactoryBot.define do
 
     trait :submittable do
       with_personal_details
+      with_teacher_reference_number
+      with_teacher_auth
       with_student_loan_amount_seen
       with_skip_postcode_search
       with_address
@@ -119,7 +130,6 @@ FactoryBot.define do
       with_bank_details
       with_bank_details_validated
       with_payroll_gender
-      with_teacher_reference_number
       with_claim_school
       with_claim_school_searched
       with_current_school

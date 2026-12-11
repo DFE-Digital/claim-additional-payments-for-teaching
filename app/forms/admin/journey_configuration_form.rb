@@ -6,7 +6,6 @@ class Admin::JourneyConfigurationForm
   attribute :current_academic_year, AcademicYear::Type.new
   attribute :open_for_submissions, :boolean
   attribute :availability_message, :string
-  attribute :teacher_id_enabled, :boolean
   attribute :close_at, :datetime
   attribute :automatic_approvals, :boolean
   attribute :approved_min_qa_threshold, :integer
@@ -33,7 +32,6 @@ class Admin::JourneyConfigurationForm
       current_academic_year: journey_configuration.current_academic_year,
       open_for_submissions: journey_configuration.open_for_submissions,
       availability_message: journey_configuration.availability_message,
-      teacher_id_enabled: journey_configuration.teacher_id_enabled,
       close_at: journey_configuration.close_at,
       automatic_approvals: journey_configuration.automatic_approvals,
       approved_min_qa_threshold: journey_configuration.approved_min_qa_threshold,
@@ -48,19 +46,6 @@ class Admin::JourneyConfigurationForm
         name: AcademicYear.current + relative_year
       )
     end
-  end
-
-  def teacher_id_radio_options
-    [
-      Form::Option.new(
-        id: true,
-        name: "Enabled"
-      ),
-      Form::Option.new(
-        id: false,
-        name: "Disabled"
-      )
-    ]
   end
 
   def automatic_approvals_radio_options
@@ -83,7 +68,6 @@ class Admin::JourneyConfigurationForm
       current_academic_year:,
       open_for_submissions:,
       availability_message:,
-      teacher_id_enabled:,
       close_at:,
       automatic_approvals:,
       approved_min_qa_threshold:,

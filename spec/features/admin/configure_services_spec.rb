@@ -7,7 +7,7 @@ RSpec.feature "Service configuration" do
     Time.zone.now.in_time_zone("London").advance(days: days_from_now).strftime("%Y-%m-%dT%H:%M")
   end
 
-  scenario "when teacher id configurable for service" do
+  scenario "Teacher ID can't be configured for student loans" do
     sign_in_as_service_admin
 
     click_on "Manage services"
@@ -15,7 +15,7 @@ RSpec.feature "Service configuration" do
       click_on "Change"
     end
 
-    expect(page).to have_content("Sign in with DfE Identity")
+    expect(page).not_to have_content("Sign in with DfE Identity")
   end
 
   scenario "Service admin toggles automatic approvals for submitted claims" do
@@ -206,16 +206,6 @@ end
 
 RSpec.feature "Service configuration" do
   let(:journey_configuration) { create(:journey_configuration, :further_education_payments) }
-
-  scenario "when teacher id not configurable for service" do
-    given_journey_configuration
-    sign_in_as_service_admin
-
-    click_on "Manage services"
-    click_on "Change Claim a targeted retention incentive payment for further education teachers"
-
-    expect(page).not_to have_content("Sign in with DfE Identity")
-  end
 
   scenario "toggle FE provider dashboard", feature_flag: [:fe_provider_dashboard] do
     given_journey_configuration

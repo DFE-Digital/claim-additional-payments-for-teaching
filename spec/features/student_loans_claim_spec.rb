@@ -8,16 +8,28 @@ RSpec.feature "Teacher Student Loan Repayments claims", :testing_persona do
   let(:imported_slc_data) { create(:student_loans_data, nino: "PX321499A", date_of_birth: "28/2/1988", plan_type_of_deduction: 1, amount: 1_100) }
 
   def answer_eligibility_questions_and_fill_in_personal_details
-    visit new_claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
+    mock_student_loans_teacher_auth(
+      verified_name: ["Russell", "Wong"],
+      verified_date_of_birth: "1988-02-28"
+    )
+    stub_student_loans_trs_record(nino: nil)
 
-    skip_tid
+    visit landing_page_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
+    click_on "Start now"
+
+    sign_in_to_student_loans_with_teacher_auth
 
     # Check we can't skip ahead pages in the journey
     visit claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "still-teaching")
-    expect(page).to have_current_path("/#{Journeys::TeacherStudentLoanReimbursement.routing_name}/qts-year")
+    expect(page).to have_current_path("/#{Journeys::TeacherStudentLoanReimbursement.routing_name}/national-insurance-number")
 
     visit claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "leadership-position")
-    expect(page).to have_current_path("/#{Journeys::TeacherStudentLoanReimbursement.routing_name}/qts-year")
+    expect(page).to have_current_path("/#{Journeys::TeacherStudentLoanReimbursement.routing_name}/national-insurance-number")
+
+    provide_student_loans_national_insurance_number(
+      trs_nino: nil,
+      entered_nino: "PX321499A"
+    )
 
     expect(page).to have_text(I18n.t("student_loans.forms.qts_year.questions.qts_award_year"))
     expect(page).to have_link(href: "mailto:#{I18n.t("student_loans.feedback_email")}")
@@ -62,24 +74,7 @@ RSpec.feature "Teacher Student Loan Repayments claims", :testing_persona do
     expect(page).to have_text("For more details, you can read about payments and deductions when claiming back your student loan repayments")
     click_on "Continue"
 
-    # - Personal details
-    expect(page).to have_text(I18n.t("questions.personal_details"))
-    expect(page).to have_text(I18n.t("questions.name"))
-
-    fill_in "First name", with: "Russell"
-    fill_in "Last name", with: "Wong"
-
-    expect(page).to have_text(I18n.t("questions.date_of_birth"))
-
-    fill_in "Day", with: "28"
-    fill_in "Month", with: "2"
-    fill_in "Year", with: "1988"
-
-    expect(page).to have_text(I18n.t("questions.national_insurance_number"))
-
-    fill_in "National Insurance number", with: "PX321499A"
-    click_on "Continue"
-
+    # Personal details come from Teacher Auth
     session.reload
     expect(session.answers.first_name).to eql("Russell")
     expect(session.answers.surname).to eql("Wong")
@@ -108,6 +103,11 @@ RSpec.feature "Teacher Student Loan Repayments claims", :testing_persona do
     expect(answers.address_line_3).to eql("Twin Peaks")
     expect(answers.address_line_4).to eql("Washington")
     expect(answers.postcode).to eql("M1 7HL")
+
+    # - Select email
+    expect(page).to have_text("seymour.skinner@springfield-elementary.edu")
+    choose "A different email address"
+    click_on "Continue"
 
     expect(page).to have_text(I18n.t("forms.email_address.label"))
     expect(page).to have_text(I18n.t("forms.email_address.hint1"))
@@ -155,21 +155,10 @@ RSpec.feature "Teacher Student Loan Repayments claims", :testing_persona do
 
     expect(session.reload.answers.payroll_gender).to eq("male")
 
-    expect(page).to have_text(I18n.t("forms.teacher_reference_number.questions.teacher_reference_number"))
-    fill_in "claim-teacher-reference-number-field", with: "1234567"
-    click_on "Continue"
-
-    expect(session.reload.answers.teacher_reference_number).to eql("1234567")
+    # The TRN comes from Teacher Auth
+    expect(session.answers.teacher_reference_number).to eql("1234567")
 
     expect(page).to have_text("Check your answers before sending your application")
-
-    stub_qualified_teaching_statuses_show(
-      trn: session.answers.teacher_reference_number,
-      params: {
-        birthdate: answers.date_of_birth.to_s,
-        nino: answers.national_insurance_number
-      }
-    )
 
     freeze_time do
       perform_enqueued_jobs do
@@ -244,8 +233,7 @@ RSpec.feature "Teacher Student Loan Repayments claims", :testing_persona do
       let!(:journey_configuration) { create(:journey_configuration, :student_loans, current_academic_year: AcademicYear.new(academic_year)) }
 
       scenario "Teacher claims back student loan repayments" do
-        visit new_claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-        skip_tid
+        start_student_loans_claim_with_teacher_auth(nino: nil)
         expect(page).to have_text(I18n.t("student_loans.forms.qts_year.questions.qts_award_year"))
         expect(page).to have_link(href: "mailto:#{I18n.t("student_loans.feedback_email")}")
 
