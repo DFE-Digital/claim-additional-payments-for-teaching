@@ -30,16 +30,18 @@
         <% end %>
       <% end %>
 
-      <%= govuk_summary_list(actions: false) do |summary_list| %>
-        <% journey_session.answers.dqt_record.eligible_degrees.each do |he_qual| %>
-          <% summary_list.with_row do |row| %>
-            <% row.with_key { "Degree title" } %>
-            <% row.with_value { he_qual.description.titleize } %>
-          <% end %>
+      <% if journey_session.answers.dqt_record.degree_eligible? %>
+        <%= govuk_summary_list(actions: false) do |summary_list| %>
+          <% journey_session.answers.dqt_record.eligible_degrees.each do |he_qual| %>
+            <% summary_list.with_row do |row| %>
+              <% row.with_key { "Degree title" } %>
+              <% row.with_value { he_qual.description.titleize } %>
+            <% end %>
 
-          <% summary_list.with_row do |row| %>
-            <% row.with_key { "Degree reference number" } %>
-            <% row.with_value { he_qual.subject_code } %>
+            <% summary_list.with_row do |row| %>
+              <% row.with_key { "Degree reference number" } %>
+              <% row.with_value { he_qual.subject_code } %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
