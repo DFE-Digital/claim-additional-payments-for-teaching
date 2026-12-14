@@ -39,7 +39,7 @@ module Reports
 
     def to_csv
       claims = Claim
-        .includes(:tasks, :eligibility, :decisions)
+        .includes(:tasks, :eligibility, :decisions, :events)
         .by_policy(Policies::EarlyYearsTeachersFinancialIncentivePayments)
         .by_academic_year(AcademicYear.new(2026))
         .where.not(submitted_at: nil)
@@ -87,20 +87,24 @@ module Reports
           employment_data["check"],
           employment_data["passed"],
           employment_data["failure_reason"].presence || "N/A",
-          hmrc_employments.map { it.dig("employer", "name") }.join(";"),
+          hmrc_employer_names.join(";"),
           hmrc_paye_references.join(";"),
-          nursery.name,
+          strip_commas(nursery.name),
           nursery.paye_references.join(";"),
-          nursery.registered_person_name,
+          strip_commas(nursery.registered_person_name),
           ineligible_registered_person? ? "TRUE" : "FALSE",
           student_loan_plan_status,
-          decision_status
-        ].map { |value| value.to_s.tr(",", " ") }
+          decision_summary
+        ]
       end
 
       private
 
       attr_reader :claim, :nursery, :ineligible_registered_people
+
+      def strip_commas(value)
+        value.to_s.tr(",", " ")
+      end
 
       def eligibility
         claim.eligibility
@@ -120,6 +124,10 @@ module Reports
 
       def hmrc_employments
         @hmrc_employments ||= employment_checker.send(:employments)
+      end
+
+      def hmrc_employer_names
+        hmrc_employments.map { strip_commas(it.dig("employer", "name")) }
       end
 
       def hmrc_paye_references
@@ -193,24 +201,53 @@ module Reports
         end
       end
 
-      def decision_status
-        decisions = claim.decisions.sort_by(&:created_at)
+      def decision_summary
+        decisions.map(&:summary).join(";")
+      end
 
-        decisions.map do |decision|
-          result = decision.approved ? "APPROVED" : "REJECTED"
+      def decisions
+        @decisions ||= claim.decisions.sort_by(&:created_at).map do |decision|
+          qa_at = qa_events.detect { |e| e.entity == decision }&.created_at
 
-          outcome = decision.undone ? result + " (UNDONE)" : result
+          DecisionPresenter.new(decision, qa_at)
+        end
+      end
 
-          created_at = decision.created_at.iso8601
+      def qa_events
+        @qa_events ||= claim.events.select { it.name == "task_qa_completed" }
+      end
 
-          rejection_reasons = decision
+      class DecisionPresenter < Struct.new(:decision, :qa_at)
+        def summary
+          line = []
+
+          line << (decision.approved ? "APPROVED" : "REJECTED")
+
+          if rejection_reasons.any?
+            line << %("#{rejection_reasons.join(",")}")
+          end
+
+          if qa_at
+            line << "(QA)"
+          end
+
+          if decision.undone
+            line << "UNDONE"
+          end
+
+          line << decision.created_at.to_date.iso8601
+
+          line.join(" ")
+        end
+
+        private
+
+        def rejection_reasons
+          decision
             .rejected_reasons
             .select { |_, result| result.to_i == 1 }
             .keys
-            .join(" ")
-
-          [outcome, created_at, rejection_reasons].compact_blank.join(" ")
-        end.join("; ")
+        end
       end
     end
   end
