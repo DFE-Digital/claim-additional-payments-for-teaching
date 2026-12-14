@@ -21,6 +21,9 @@ module Seeders
       puts "Seeding eligible FE providers..."
       seed_eligible_fe_providers
 
+      puts "Seeding DqtHigherEducationQualification records..."
+      seed_dqt_he_quals
+
       puts "Importing schools from GIAS..."
       SchoolDataImporterJob.perform_now if School.count < 500
 
@@ -167,6 +170,16 @@ module Seeders
 
       file.close
       file.unlink
+    end
+
+    def seed_dqt_he_quals
+      DqtHigherEducationQualification.find_or_create_by!(
+        date_of_birth: Date.new(1970, 12, 13),
+        description: "Applied Physics",
+        national_insurance_number: nil,
+        subject_code: "101060",
+        teacher_reference_number: "1234567"
+      )
     end
   end
 end
