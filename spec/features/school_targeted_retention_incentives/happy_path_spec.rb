@@ -132,8 +132,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     choose "Yes"
     click_button "Continue"
 
-    expect(page).to have_text "Teacher details"
-    choose "Yes"
+    expect(page).to have_text "Your qualifications meets the criteria"
     click_button "Continue"
 
     expect(page).to have_text "We could not confirm that you work at"
