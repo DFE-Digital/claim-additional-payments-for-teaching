@@ -88,9 +88,7 @@ module Reports
           employment_data["passed"],
           employment_data["failure_reason"].presence || "N/A",
           hmrc_employments.map { it.dig("employer", "name") }.join(";"),
-          hmrc_employments
-            .map { it.dig("employer", "payeReference") }
-            .join(";"),
+          hmrc_paye_references.join(";"),
           nursery.name,
           nursery.paye_references.join(";"),
           nursery.registered_person_name,
@@ -122,6 +120,10 @@ module Reports
 
       def hmrc_employments
         @hmrc_employments ||= employment_checker.send(:employments)
+      end
+
+      def hmrc_paye_references
+        hmrc_employments.map { it.dig("employer", "payeReference") }
       end
 
       def employment_checker
