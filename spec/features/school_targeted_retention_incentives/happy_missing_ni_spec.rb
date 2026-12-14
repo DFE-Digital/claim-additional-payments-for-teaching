@@ -124,6 +124,6 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     fill_in "Enter your National Insurance number", with: "AB123456C"
     click_button "Continue"
 
-    expect(page).to have_text "Teacher details"
+    expect(page).to have_text "Your qualifications meets the criteria"
   end
 end
