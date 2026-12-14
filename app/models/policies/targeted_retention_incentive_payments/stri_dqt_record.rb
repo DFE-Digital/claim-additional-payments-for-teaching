@@ -25,6 +25,10 @@ module Policies
         academic_year_awarded_qts.start_year >= current_academic_year.start_year
       end
 
+      def qts_eligible?
+        !qts_years_exceeded? && !qts_years_too_early?
+      end
+
       def eligible_subjects
         record.held_routes_to_professional_statuses.flat_map(&:subjects).select do |subject|
           subject.eligible_stri_subject_by_code? || subject.eligible_stri_subject_by_name?
