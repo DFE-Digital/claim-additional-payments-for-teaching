@@ -25,18 +25,28 @@ module Policies
         academic_year_awarded_qts.start_year >= current_academic_year.start_year
       end
 
-      def subject_eligible?
-        record.held_routes_to_professional_statuses.any? do |route|
-          route.eligible_stri_subject_by_code? || route.eligible_stri_subject_by_name?
+      def eligible_subjects
+        record.held_routes_to_professional_statuses.flat_map(&:subjects).select do |subject|
+          subject.eligible_stri_subject_by_code? || subject.eligible_stri_subject_by_name?
         end
       end
 
-      def degree_code_eligible?
-        degree_codes = DqtHigherEducationQualification.where(
-          teacher_reference_number: record.teacher_reference_number
-        ).pluck(:subject_code)
+      def subject_eligible?
+        eligible_subjects.any?
+      end
 
-        (DqtRecord::ELIGIBLE_CODES & degree_codes).any?
+      def eligible_degrees
+        degrees = DqtHigherEducationQualification.where(
+          teacher_reference_number: record.teacher_reference_number
+        )
+
+        degrees.select do |degree|
+          DqtRecord::ELIGIBLE_CODES.include?(degree.subject_code)
+        end
+      end
+
+      def degree_eligible?
+        eligible_degrees.any?
       end
 
       private

@@ -44,19 +44,5 @@ module Dqt
     def holds_from
       date_reader(holdsFrom)
     end
-
-    def eligible_stri_subject_by_name?
-      eligible_subject_names = Dqt::Matchers::TargetedRetentionIncentivePayments::ELIGIBLE_ITT_SUBJECTS.values.flatten.map(&:downcase)
-      studied_subject_names = subjects.map(&:name).map(&:downcase)
-
-      (eligible_subject_names & studied_subject_names).any?
-    end
-
-    def eligible_stri_subject_by_code?
-      eligible_subject_codes = Policies::TargetedRetentionIncentivePayments::DqtRecord::ELIGIBLE_CODES.map(&:downcase)
-      studied_subject_codes = subjects.map(&:reference).map(&:downcase)
-
-      (eligible_subject_codes & studied_subject_codes).any?
-    end
   end
 end

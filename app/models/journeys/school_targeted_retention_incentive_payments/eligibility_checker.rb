@@ -19,7 +19,7 @@ module Journeys
         return :eligibility_criteria_not_met if eligibility_criteria_not_met?
 
         ineligible_course = dqt_record.record.found? && !dqt_record.subject_eligible?
-        ineligible_degree = dqt_record.record.found? && !dqt_record.degree_code_eligible?
+        ineligible_degree = dqt_record.record.found? && !dqt_record.degree_eligible?
 
         if ineligible_course && ineligible_degree
           return :ineligible_qualification
