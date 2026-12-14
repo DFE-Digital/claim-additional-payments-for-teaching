@@ -3,6 +3,7 @@ module Journeys
     class SessionAnswers < Journeys::SessionAnswers
       attribute :award_amount, :decimal, pii: false
       attribute :half_contracted_hours, :boolean, pii: false
+      attribute :meets_eligibility_criteria, :boolean, pii: false
 
       attribute :teacher_auth_teacher_reference_number, :string, pii: true
       attribute :teacher_auth_email, :string, pii: true

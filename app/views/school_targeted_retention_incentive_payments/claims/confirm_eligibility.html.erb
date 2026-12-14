@@ -1,0 +1,43 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with(
+      model: @form,
+      url: @form.url,
+      builder: GOVUKDesignSystemFormBuilder::FormBuilder
+    ) do |f| %>
+      <%= f.govuk_error_summary %>
+
+      <h1 class="govuk-heading-l">Check if you’re eligible</h1>
+
+      <p class="govuk-body">
+        You must meet the
+        <%= govuk_link_to(
+          "eligibility criteria",
+          "#{t("school_targeted_retention_incentive_payments.guidance_url")}#eligibility-criteria",
+          new_tab: true,
+          no_visited_state: true
+        ) %>
+        for the targeted retention incentive payment for school teachers.
+      </p>
+
+      <p class="govuk-body">To be eligible, you must:</p>
+
+      <%= govuk_list [
+        "be employed directly by your school, not through an agency",
+        "have worked at the school for at least one term if you are a supply teacher",
+        "be doing your job as expected and not be under formal performance management or disciplinary action"
+      ], type: :bullet %>
+
+      <%= f.govuk_collection_radio_buttons :meets_eligibility_criteria,
+        @form.radio_options,
+        :id,
+        :name,
+        legend: {
+          text: "Do you meet this eligibility criteria?",
+          size: "m"
+        } %>
+
+      <%= f.govuk_submit "Confirm and continue" %>
+    <% end %>
+  </div>
+</div>
