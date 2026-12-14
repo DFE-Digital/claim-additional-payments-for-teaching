@@ -30,38 +30,23 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
         "nationalInsuranceNumber" => "AB123456C",
         "emailAddress" => "john.doe@example.com",
         "qts" => {
-          "holdsFrom" => "#{AcademicYear.previous.start_year}-10-22"
+          routes: [],
+          holdsFrom: "2024-10-22"
         },
-        "eyts" => {
-          "holdsFrom" => "#{AcademicYear.previous.start_year}-10-22",
-          "routes" => [
-            {
-              "routeToProfessionalStatusType" => {
-                "routeToProfessionalStatusTypeId" => "11111",
-                "name" => "FAIL",
-                "professionalStatusType" => "EarlyYearsTeacherStatus"
-              }
-            }
-          ]
-        },
+        "eyts" => {},
         "routesToProfessionalStatuses" => [
           {
             "routeToProfessionalStatusId" => "222222",
             "routeToProfessionalStatusType" => {
               "routeToProfessionalStatusTypeId" => "33333",
-              "name" => "FAIL",
+              "name" => "Assessment Only",
               "professionalStatusType" => "EarlyYearsTeacherStatus"
             },
             "status" => "Holds",
-            "holdsFrom" => "2015-10-22",
+            "holdsFrom" => "2024-10-22",
             "trainingStartDate" => "2014-09-30",
             "trainingEndDate" => nil,
-            "trainingSubjects" => [
-              {
-                name: "Foo",
-                reference: "123"
-              }
-            ],
+            "trainingSubjects" => [],
             "trainingAgeSpecialism" => {
               "type" => "Range"
             },
@@ -95,7 +80,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     )
   end
 
-  scenario "ineligible qualification" do
+  scenario "happy path" do
     visit landing_page_path(Journeys::SchoolTargetedRetentionIncentivePayments.routing_name)
     expect(page).to have_text "Use this service to find out if you can get an early career teacher payment."
     click_link "Start now"
@@ -119,6 +104,10 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     perform_enqueued_jobs
     click_button "Continue"
 
-    expect(page).to have_text "You are not eligible due to qualification"
+    expect(page).to have_text "Is this your National Insurance number?"
+    choose "Yes"
+    click_button "Continue"
+
+    expect(page).to have_text "We could not find an eligible UK qualification"
   end
 end

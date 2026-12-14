@@ -16,14 +16,6 @@ module Journeys
       def ineligibility_reason
         return :school_ineligible if indicated_ineligible_school?
         return :at_least_half_contracted_hours if not_at_least_half_contracted_hours?
-
-        ineligible_course = dqt_record.record.found? && !dqt_record.subject_eligible?
-        ineligible_degree = dqt_record.record.found? && !dqt_record.degree_eligible?
-
-        if ineligible_course && ineligible_degree
-          return :ineligible_qualification
-        end
-
         return :teaching_years_exceeded if dqt_record.record.found? && dqt_record.qts_years_exceeded?
         return :teaching_years_too_early if dqt_record.record.found? && dqt_record.qts_years_too_early?
 
