@@ -17,23 +17,21 @@
           <% row.with_value { l(journey_session.answers.dqt_record.record.qts_award_date) } %>
         <% end %>
 
-        <% journey_session.answers.dqt_record.record.held_routes_to_professional_statuses.each do |route| %>
-          <%= route.subjects.each do |subject| %>
-            <% summary_list.with_row do |row| %>
-              <% row.with_key { "Initial teacher training subject" } %>
-              <% row.with_value { subject.name.titleize } %>
-            <% end %>
+        <% journey_session.answers.dqt_record.eligible_subjects.each do |subject| %>
+          <% summary_list.with_row do |row| %>
+            <% row.with_key { "Initial teacher training subject" } %>
+            <% row.with_value { subject.name.titleize } %>
+          <% end %>
 
-            <% summary_list.with_row do |row| %>
-              <% row.with_key { "Initial teacher training subject reference number" } %>
-              <% row.with_value { subject.reference } %>
-            <% end %>
+          <% summary_list.with_row do |row| %>
+            <% row.with_key { "Initial teacher training subject reference number" } %>
+            <% row.with_value { subject.reference } %>
           <% end %>
         <% end %>
       <% end %>
 
       <%= govuk_summary_list(actions: false) do |summary_list| %>
-        <% journey_session.answers.higher_education_qualifications.each do |he_qual| %>
+        <% journey_session.answers.dqt_record.eligible_degrees.each do |he_qual| %>
           <% summary_list.with_row do |row| %>
             <% row.with_key { "Degree title" } %>
             <% row.with_value { he_qual.description.titleize } %>
@@ -44,6 +42,16 @@
             <% row.with_value { he_qual.subject_code } %>
           <% end %>
         <% end %>
+      <% end %>
+
+      <%= govuk_details(summary_text: "Is something wrong for these qualifications?") do %>
+        <p>
+          If any of your qualification details are incorrect, such as the subject, email <%= govuk_mail_to I18n.t("emails.teaching_status") %> to have them corrected.
+        </p>
+
+        <p>
+          We can update the qualification details we hold about you. You can continue with your claim while we make these changes.
+        </p>
       <% end %>
 
       <%= f.govuk_submit %>
