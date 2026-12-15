@@ -8,7 +8,7 @@
       <%= f.govuk_error_summary %>
 
       <h1 class="govuk-heading-l">
-        You may be eligible for a recognition payment of up to <%= number_to_currency(@form.award_amount, precision: 0) %>
+        You may be eligible for a payment
       </h1>
 
       <p class="govuk-body">
@@ -20,7 +20,7 @@
       </h2>
 
       <p class="govuk-body">
-        The payment may affect your finances. You should check how it could impact you before you decide whether to accept it. While the payment is <%= number_to_currency(@form.award_amount, precision: 0) %>, the amount paid into your account may be lower if you need to pay tax or repay your student loan.
+        The payment may affect your finances. You should check how it could impact you before you decide whether to accept it. The amount paid into your account may be lower if you need to pay tax or repay your student loan.
       </p>
 
       <h3 class="govuk-heading-s">
@@ -36,7 +36,7 @@
       </h3>
 
       <p class="govuk-body">
-        If you pay the basic rate of Income Tax, we will pay tax and National Insurance for you and you will receive the full amount. You may have to pay additional Income Tax if you pay the higher rate.
+        If you pay <%= govuk_link_to "the basic rate of Income Tax", "https://www.gov.uk/income-tax-rates#income-tax-rates-and-bands" %>, we will pay tax and National Insurance for you and you will receive the full amount. You may have to pay additional Income Tax if you pay the higher rate.
       </p>
 
       <h3 class="govuk-heading-s">
@@ -44,7 +44,7 @@
       </h3>
 
       <p class="govuk-body">
-        The payment may affect any benefits you receive. You should check how they might be affected before you accept the payment.
+        The payment may affect any benefits you receive. You should <%= govuk_link_to "check how they might be affected", "https://www.gov.uk/benefits-calculators" %> before you accept the payment.
       </p>
 
       <%= f.govuk_collection_radio_buttons :continue_claim,
