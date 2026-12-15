@@ -13,8 +13,6 @@ module Journeys
         "national-insurance-number",
         "teacher-qualifications",
         "lacks-eligible-uk-qualification",
-        "upload-employment-proof",
-        "review-employment-proof",
         "maybe-eligible",
         "information-provided",
         "postcode-search",
@@ -74,8 +72,6 @@ module Journeys
             # should be ineligible and caught by eligibility checker
           end
 
-          array << "upload-employment-proof"
-          array << "review-employment-proof"
           array << "maybe-eligible"
           array << "information-provided"
           array << "postcode-search"

@@ -35,13 +35,4 @@ RSpec.describe Journeys::SchoolTargetedRetentionIncentivePayments::CheckYourAnsw
       params:
     )
   end
-
-  describe "#save" do
-    it "enqueues malware scan job" do
-      expect {
-        subject.save
-      }.to have_enqueued_job(BlobMalwareScanResultJob)
-        .with(journey_session.answers.confirmed_employment_proof_blob_ids.first)
-    end
-  end
 end

@@ -258,7 +258,6 @@ shared:
     - school_somewhere_else # boolean, is claimant teaching at a different school
     - teacher_reference_number # string, external identifier
     - redacted_attributes # jsonb, hash of attributes we've scrubbed along with the data removed
-    - confirmed_employment_proof_blob_ids # string, array of references of their file uploads
   :international_relocation_payments_eligibilities:
     - id # uuid, that identifies the eligibility
     - created_at # datetime, timestamp when eligibility was created
