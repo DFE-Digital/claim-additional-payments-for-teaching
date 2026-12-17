@@ -89,6 +89,9 @@ RSpec.feature "Admin checks a claim" do
       claim_with_tasks = create(:claim, :submitted, tasks: [qualification_task, employment_task])
       visit admin_claim_tasks_path(claim_with_tasks)
 
+      expect(page).to have_css("nav[aria-label='Claim sections'] ul.govuk-tabs__list")
+      expect(page).to have_no_css("nav[aria-label='Claim sections'] [role='presentation']")
+      expect(page).to have_css("nav[aria-label='Page navigation'] a.govuk-back-link")
       expect(page).to have_content("Confirm the claimant made the claim Incomplete")
       expect(page).to have_content("Check qualification information Passed")
       expect(page).to have_content("Check employment information Failed")

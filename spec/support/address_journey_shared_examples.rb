@@ -92,6 +92,8 @@ RSpec.shared_examples "an address journey" do |options|
             click_on "Enter your address manually"
 
             expect(page).to have_text "What is your address?"
+            expect(find_field("Town or city")[:autocomplete]).to eq("address-level2")
+            expect(find_field("County")[:autocomplete]).to eq("address-level1")
             fill_in "House number or name", with: "Flat 1"
             fill_in "Building and street", with: "Fake Street"
             fill_in "Town or city", with: "Springfield"

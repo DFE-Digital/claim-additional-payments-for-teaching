@@ -16,6 +16,7 @@ RSpec.describe "Approvals" do
     visit "/admin"
     click_link "My claims"
 
+    expect(page).to have_title "My claims"
     expect(page).to have_content "My claims"
     expect(page).to have_css("table tbody tr", count: 1)
   end

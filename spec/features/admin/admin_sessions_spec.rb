@@ -11,6 +11,7 @@ RSpec.feature "Admin session management" do
       click_link("Sign out")
 
       expect(current_path).to eql(admin_sign_in_path)
+      expect(page).to have_title "Sign in with DfE Sign In"
     end
   end
 

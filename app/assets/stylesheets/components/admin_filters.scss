@@ -8,6 +8,18 @@
   flex-direction: row;
   align-content: flex-start;
   column-gap: 0.75rem;
+  row-gap: 0.75rem;
+}
+
+.admin-filter-group > div {
+  flex: 1 1 11.5rem;
+  min-width: 0;
+}
+
+.admin-filter-group .govuk-select,
+.admin-filter-group .govuk-form-group {
+  width: 100%;
+  max-width: 100%;
 }
 
 .admin-filter-group__button {

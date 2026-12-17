@@ -61,7 +61,11 @@
 
     <div class="govuk-width-container">
       <main class="govuk-main-wrapper app-main-class" id="main-content" role="main">
-        <%= content_for(:back_link) %>
+        <% if content_for?(:back_link) %>
+          <nav aria-label="Page navigation">
+            <%= content_for(:back_link) %>
+          </nav>
+        <% end %>
 
         <% flash.each do |name, msg| %>
           <% if name == "success" %>

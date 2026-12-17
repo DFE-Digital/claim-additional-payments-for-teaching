@@ -59,9 +59,18 @@ RSpec.feature "EYTFI journey", :testing_persona, feature_flag: [:eytfi_journey] 
     visit landing_page_path(
       Journeys::EarlyYearsTeachersFinancialIncentivePayments.routing_name
     )
+    expect(page).to have_link(
+      "EY-teacher.recognitionpayment@education.gov.uk",
+      href: "mailto:EY-teacher.recognitionpayment@education.gov.uk"
+    )
     click_link "Start now"
 
     expect(page).to have_text "Which nursery do you teach in?"
+    find("summary", text: "Help selecting a nursery").click
+    expect(page).to have_link(
+      "EY-teacher.recognitionpayment@education.gov.uk",
+      href: "mailto:EY-teacher.recognitionpayment@education.gov.uk"
+    )
     find_field("claim[nursery_search_query]").set("Cedar House Nursery")
     click_button "Continue"
 

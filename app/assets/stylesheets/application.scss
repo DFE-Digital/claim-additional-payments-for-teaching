@@ -30,6 +30,13 @@
 
 @import "@govuk-one-login/service-header/dist/styles/service-header-no-imports";
 
+.govuk-link[href^="mailto:"],
+.govuk-footer__link[href^="mailto:"],
+.govuk-body a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
 .nowrap {
   white-space: nowrap;
 }

@@ -19,6 +19,9 @@ RSpec.feature "Admin stats" do
   end
 
   scenario "Service operator is shown total numbers of claims in various states" do
+    expect(page).to have_css("h1", text: "Dashboard", count: 1)
+    expect(page).to have_css("h2", text: "Claims received")
+
     # Left column
     expect(page).to have_text("Claims received (2019/2020)\n13")
     expect(page).to have_text("Claims approved (2019/2020)\n3")

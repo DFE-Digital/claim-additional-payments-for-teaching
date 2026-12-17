@@ -26,11 +26,12 @@
       Your session will expire in <%= timeout_warning_in_minutes %> minutes
     </h1>
     <p class="govuk-body">
-      We won't be able to save what you have done and you will lose
-      your progress.
+      This is due to inactivity. We won't be able to save what you have done and you will lose
+      your progress. You can extend your session for another
+      <%= timeout_in_minutes %> minutes.
     </p>
     <button id="continue_session" class="govuk-button govuk-!-margin-0" data-module="govuk-button">
-      Continue session
+      Extend session
     </button>
   </div>
 <% end %>
