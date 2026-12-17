@@ -17,12 +17,8 @@ module Journeys
       attribute :national_insurance_number_correct, :boolean, pii: false
       attribute :national_insurance_number, :string, pii: true
 
-      attribute :correct_details, :boolean, pii: false
-      attribute :correct_qualifications, :boolean, pii: false
       attribute :continue_claim, :boolean, pii: false
       attribute :claimant_declaration, :boolean, pii: false
-
-      attribute :confirmed_employment_proof_blob_ids, default: [], pii: true
 
       def policy
         Policies::TargetedRetentionIncentivePayments

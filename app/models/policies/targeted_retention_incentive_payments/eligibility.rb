@@ -9,10 +9,6 @@ module Policies
       has_one :claim, as: :eligibility, inverse_of: :eligibility
       belongs_to :current_school, optional: true, class_name: "School"
 
-      # dependent: :purge_later by default
-      # — blobs are deleted from Azure asynchronously when the session is destroyed
-      has_many_attached :employment_proofs
-
       before_validation :normalise_teacher_reference_number, if: :teacher_reference_number_changed?
 
       validate :award_amount_must_be_in_range, on: :amendment

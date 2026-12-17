@@ -128,20 +128,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     choose "Yes"
     click_button "Continue"
 
-    expect(page).to have_text "Teacher details"
-    choose "Yes"
-    click_button "Continue"
-
-    expect(page).to have_text "Qualifications you hold"
-    choose "Yes"
-    click_button "Continue"
-
-    expect(page).to have_text "We could not confirm that you work at"
-    attach_file "Upload payslip", Rails.root.join("spec/fixtures/files/employment_proof.pdf")
-    click_on "Upload"
-
-    expect(page).to have_text "Check your document"
-    choose "Yes, add this file"
+    expect(page).to have_text "Your qualifications meets the criteria"
     click_button "Continue"
 
     expect(page).to have_text "You may be eligible"

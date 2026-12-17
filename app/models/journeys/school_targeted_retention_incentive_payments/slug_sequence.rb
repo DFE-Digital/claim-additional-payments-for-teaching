@@ -11,10 +11,8 @@ module Journeys
         "query-teacher-details",
         "verify-national-insurance-number",
         "national-insurance-number",
-        "teacher-details",
         "teacher-qualifications",
-        "upload-employment-proof",
-        "review-employment-proof",
+        "lacks-eligible-uk-qualification",
         "maybe-eligible",
         "information-provided",
         "postcode-search",
@@ -65,10 +63,15 @@ module Journeys
 
           array << "verify-national-insurance-number" if show_verify_national_insurance_number?
           array << "national-insurance-number" if show_national_insurance_number?
-          array << "teacher-details"
-          array << "teacher-qualifications"
-          array << "upload-employment-proof"
-          array << "review-employment-proof"
+
+          if answers.dqt_record.qts_eligible? && (answers.dqt_record.subject_eligible? || answers.dqt_record.degree_eligible?)
+            array << "teacher-qualifications"
+          elsif answers.dqt_record.qts_eligible?
+            array << "lacks-eligible-uk-qualification"
+          else
+            # should be ineligible and caught by eligibility checker
+          end
+
           array << "maybe-eligible"
           array << "information-provided"
           array << "postcode-search"
