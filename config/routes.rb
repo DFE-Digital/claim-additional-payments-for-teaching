@@ -220,6 +220,10 @@ Rails.application.routes.draw do
       end
     end
 
+    resources :pending_admin_actions, only: [:index, :destroy] do
+      patch :update, on: :member
+    end
+
     resource :payroll_projection, only: :show
 
     resources :payments, only: :show

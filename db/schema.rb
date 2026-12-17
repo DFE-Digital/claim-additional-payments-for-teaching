@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_104033) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -673,6 +673,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_104033) do
     t.index ["updated_at"], name: "index_payroll_runs_on_updated_at"
   end
 
+  create_table "pending_admin_actions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "action_type", null: false
+    t.string "title", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "proposed_changes", default: [], null: false
+    t.uuid "resource_id"
+    t.uuid "requested_by_id", null: false
+    t.uuid "approved_by_id"
+    t.datetime "approved_at"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["approved_by_id"], name: "index_pending_admin_actions_on_approved_by_id"
+    t.index ["requested_by_id"], name: "index_pending_admin_actions_on_requested_by_id"
+    t.index ["status", "action_type"], name: "index_pending_admin_actions_on_status_and_action_type"
+    t.index ["status", "requested_by_id"], name: "index_pending_admin_actions_on_status_and_requested_by_id"
+  end
+
   create_table "reminders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
@@ -1037,6 +1056,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_104033) do
   add_foreign_key "payroll_runs", "dfe_sign_in_users", column: "confirmation_report_uploaded_by_id"
   add_foreign_key "payroll_runs", "dfe_sign_in_users", column: "created_by_id"
   add_foreign_key "payroll_runs", "dfe_sign_in_users", column: "downloaded_by_id"
+  add_foreign_key "pending_admin_actions", "dfe_sign_in_users", column: "approved_by_id"
+  add_foreign_key "pending_admin_actions", "dfe_sign_in_users", column: "requested_by_id"
   add_foreign_key "schools", "local_authority_districts"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

@@ -1,0 +1,120 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Pending actions</h1>
+
+    <% if @pending_actions.empty? %>
+      <p class="govuk-body">There are no actions waiting for approval.</p>
+    <% else %>
+      <% @pending_actions.each do |action| %>
+        <div class="govuk-summary-card">
+          <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title"><%= action.title %></h2>
+          </div>
+
+          <div class="govuk-summary-card__content">
+            <dl class="govuk-summary-list">
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Requested by</dt>
+                <dd class="govuk-summary-list__value"><%= action.requested_by.full_name %></dd>
+              </div>
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Requested</dt>
+                <dd class="govuk-summary-list__value"><%= l(action.created_at, format: :short) %></dd>
+              </div>
+
+              <% if action.proposed_changes.any? %>
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Proposed changes</dt>
+                  <dd class="govuk-summary-list__value">
+                    <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                      <% action.proposed_changes.each do |change| %>
+                        <li>
+                          <% if change["old_value"].present? %>
+                            <strong><%= change["label"] %></strong>
+                            changed from <%= change["old_value"] %> to <%= change["new_value"] %>
+                          <% else %>
+                            <strong><%= change["label"] %>:</strong> <%= change["value"] %>
+                          <% end %>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </dd>
+                </div>
+              <% end %>
+            </dl>
+
+            <div class="govuk-button-group govuk-!-margin-bottom-0">
+              <% if action.requested_by_id != current_admin.id %>
+                <%= button_to "Approve", admin_pending_admin_action_path(action, decision: "approved"), method: :patch, class: "govuk-button govuk-button--secondary" %>
+                <%= button_to "Reject", admin_pending_admin_action_path(action, decision: "rejected"), method: :patch, class: "govuk-button govuk-button--warning" %>
+              <% else %>
+                <p class="govuk-hint govuk-!-margin-bottom-2">Waiting for another administrator</p>
+              <% end %>
+            </div>
+            <% if action.requested_by_id == current_admin.id %>
+              <%= button_to "Cancel", admin_pending_admin_action_path(action, decision: "cancelled"), method: :patch, class: "govuk-button govuk-button--warning" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @approved_actions.any? %>
+      <h2 class="govuk-heading-m">Approved - ready to run</h2>
+
+      <% @approved_actions.each do |action| %>
+        <div class="govuk-summary-card">
+          <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title"><%= action.title %></h2>
+          </div>
+
+          <div class="govuk-summary-card__content">
+            <dl class="govuk-summary-list">
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Approved by</dt>
+                <dd class="govuk-summary-list__value"><%= action.approved_by.full_name %></dd>
+              </div>
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Approved</dt>
+                <dd class="govuk-summary-list__value"><%= l(action.approved_at, format: :short) %></dd>
+              </div>
+
+              <% if action.proposed_changes.any? %>
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Proposed changes</dt>
+                  <dd class="govuk-summary-list__value">
+                    <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                      <% action.proposed_changes.each do |change| %>
+                        <li>
+                          <% if change["old_value"].present? %>
+                            <strong><%= change["label"] %></strong>
+                            changed from <%= change["old_value"] %> to <%= change["new_value"] %>
+                          <% else %>
+                            <strong><%= change["label"] %>:</strong> <%= change["value"] %>
+                          <% end %>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </dd>
+                </div>
+              <% end %>
+            </dl>
+
+            <div class="govuk-button-group govuk-!-margin-bottom-0">
+              <% rerun_path = case action.action_type
+                when "run_payroll"
+                  new_admin_payroll_run_path
+                when "upload_payment_confirmation"
+                  new_admin_payroll_run_payment_confirmation_report_upload_path(action.resource_id)
+                when "amend_claim_bank_details"
+                  new_admin_claim_amendment_path(action.resource_id)
+                end %>
+              <p class="govuk-hint govuk-!-margin-bottom-2"><%= govuk_link_to("Run or amend again", rerun_path, class: "govuk-button") %></p>
+              <%= button_to "Cancel", admin_pending_admin_action_path(action, decision: "cancelled"), method: :patch, class: "govuk-button govuk-button--warning" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>
