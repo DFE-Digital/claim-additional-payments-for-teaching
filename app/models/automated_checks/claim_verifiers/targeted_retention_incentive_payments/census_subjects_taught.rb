@@ -9,6 +9,8 @@ module AutomatedChecks
         end
 
         def perform
+          return if claim.tasks.census_subjects_taught.exists?
+
           return unless Random.rand(100) < check_threshold
 
           census_subjects = SchoolWorkforceCensus.where(
