@@ -63,6 +63,8 @@ module Journeys
 
         claim.policy.mailer.submitted(claim).deliver_later
 
+        ClaimVerifierJob.perform_later(claim)
+
         session[:submitted_claim_id] = claim.id
         clear_claim_session
 
