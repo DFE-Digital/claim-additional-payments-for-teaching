@@ -118,6 +118,18 @@
         label: { text: "Rejected claims minimum QA threshold" },
         hint: { text: "Percentage of rejected claims to QA" } %>
 
+      <% if journey_configuration.targeted_retention_incentive_payments? %>
+        <%= f.govuk_text_field :census_subjects_taught_check_threshold,
+          inputmode: "numeric",
+          suffix_text: "%",
+          width: 3,
+          label: { text: "Census subjects taught check threshold" },
+          hint: {
+            text: "Percentage of submitted claims to check against " \
+              "School Workforce Census subjects taught"
+          } %>
+      <% end %>
+
       <% if journey_configuration.teacher_id_configurable? %>
         <%= f.govuk_collection_radio_buttons :teacher_id_enabled,
           @form.teacher_id_radio_options,

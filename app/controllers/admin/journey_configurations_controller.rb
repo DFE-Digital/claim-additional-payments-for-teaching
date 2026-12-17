@@ -35,7 +35,7 @@ module Admin
     private
 
     def load_edit_data
-      @form = Admin::JourneyConfigurationForm.for_journey_configuration(@journey_configuration)
+      @form ||= Admin::JourneyConfigurationForm.for_journey_configuration(@journey_configuration)
 
       @awards_upload_form = Policies::TargetedRetentionIncentivePayments::AwardCsvImporter.new(awards_upload_params.merge({admin_user:})) if journey_configuration.targeted_retention_incentive_payments?
 
@@ -82,7 +82,8 @@ module Admin
           :teacher_id_enabled,
           :automatic_approvals,
           :approved_min_qa_threshold,
-          :rejected_min_qa_threshold
+          :rejected_min_qa_threshold,
+          :census_subjects_taught_check_threshold
         )
 
       permitted[:close_at] = Time.zone.parse(permitted[:close_at]).in_time_zone("London") if permitted[:close_at].present?

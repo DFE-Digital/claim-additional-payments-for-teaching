@@ -215,6 +215,7 @@ RSpec.feature "Service configuration" do
     click_on "Change Claim a targeted retention incentive payment for further education teachers"
 
     expect(page).not_to have_content("Sign in with DfE Identity")
+    expect(page).not_to have_content("Census subjects taught check threshold")
   end
 
   scenario "toggle FE provider dashboard", feature_flag: [:fe_provider_dashboard] do
@@ -239,6 +240,44 @@ RSpec.feature "Service configuration" do
 
   context "for STRI", feature_flag: [:new_stri] do
     let(:journey_configuration) { create(:journey_configuration, :targeted_retention_incentive_payments) }
+
+    scenario "Service admin sets the census subjects taught check threshold" do
+      given_journey_configuration
+      sign_in_as_service_admin
+
+      click_on "Manage services"
+      click_on "Change Claim a targeted retention incentive payment " \
+        "for school teachers"
+
+      expect(
+        page
+      ).to have_field("Census subjects taught check threshold", with: "5")
+
+      fill_in "Census subjects taught check threshold", with: "20"
+      click_on "Save"
+
+      expect(
+        journey_configuration.reload.census_subjects_taught_check_threshold
+      ).to eq 20
+    end
+
+    scenario "Service admin sets a census subjects taught check threshold " \
+      "over 100" do
+      given_journey_configuration
+      sign_in_as_service_admin
+
+      click_on "Manage services"
+      click_on "Change Claim a targeted retention incentive payment " \
+        "for school teachers"
+
+      fill_in "Census subjects taught check threshold", with: "101"
+      click_on "Save"
+
+      expect(page).to have_content("must be less than or equal to 100")
+      expect(
+        journey_configuration.reload.census_subjects_taught_check_threshold
+      ).to eq 5
+    end
 
     scenario "toggle new_stri" do
       given_journey_configuration

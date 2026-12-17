@@ -9,8 +9,7 @@ module AutomatedChecks
         end
 
         def perform
-          # We're only checking the census subject for 5% of claims
-          return unless Random.rand(100) < 5
+          return unless Random.rand(100) < check_threshold
 
           census_subjects = SchoolWorkforceCensus.where(
             teacher_reference_number: claim.eligibility.teacher_reference_number
@@ -58,6 +57,12 @@ module AutomatedChecks
         private
 
         attr_reader :claim
+
+        def check_threshold
+          Journeys::TargetedRetentionIncentivePayments
+            .configuration
+            .census_subjects_taught_check_threshold
+        end
 
         def create_task(match:, note:, passed: nil)
           manual = passed ? false : nil

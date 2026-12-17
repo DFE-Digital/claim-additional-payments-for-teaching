@@ -13,6 +13,7 @@ shared:
     - close_at # datetime, when this journey configuration is scheduled to close
     - approved_min_qa_threshold # integer, percentage of approved claims to QA, minimum threshold
     - rejected_min_qa_threshold # integer, percentage of rejected claims to QA, minimum threshold
+    - census_subjects_taught_check_threshold # integer, percentage of claims to check the census subject on (TRI only)
   :reminders:
     - id # uuid, that uniquely identifies this reminder
     - created_at # datetime, when this reminder was created

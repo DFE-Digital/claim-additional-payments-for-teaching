@@ -2,8 +2,88 @@ require "rails_helper"
 
 RSpec.describe AutomatedChecks::ClaimVerifiers::TargetedRetentionIncentivePayments::CensusSubjectsTaught do
   describe "#perform" do
+    let!(:journey_configuration) do
+      create(
+        :journey_configuration,
+        :targeted_retention_incentive_payments,
+        census_subjects_taught_check_threshold: 5
+      )
+    end
+
     before do
       allow(Random).to receive(:rand) { 2 }
+    end
+
+    context "when the random number is not below the configured threshold" do
+      before do
+        allow(Random).to receive(:rand) { 5 }
+      end
+
+      it "does not create a task" do
+        claim = create(
+          :claim,
+          policy: Policies::TargetedRetentionIncentivePayments,
+          academic_year: AcademicYear.new(2026),
+          eligibility_attributes: {
+            teacher_reference_number: "1234567"
+          }
+        )
+
+        verifier = described_class.new(claim: claim)
+
+        expect { verifier.perform }.not_to change(claim.tasks, :count)
+        expect(claim.notes.by_label("census_subjects_taught")).to be_empty
+      end
+    end
+
+    context "when the threshold has been raised above the random number" do
+      before do
+        allow(Random).to receive(:rand) { 50 }
+
+        journey_configuration.update!(
+          census_subjects_taught_check_threshold: 51
+        )
+      end
+
+      it "creates a task" do
+        claim = create(
+          :claim,
+          policy: Policies::TargetedRetentionIncentivePayments,
+          academic_year: AcademicYear.new(2026),
+          eligibility_attributes: {
+            teacher_reference_number: "1234567"
+          }
+        )
+
+        verifier = described_class.new(claim: claim)
+
+        expect { verifier.perform }.to change(claim.tasks, :count).by(1)
+      end
+    end
+
+    context "when the threshold is 0" do
+      before do
+        allow(Random).to receive(:rand) { 0 }
+
+        journey_configuration.update!(
+          census_subjects_taught_check_threshold: 0
+        )
+      end
+
+      it "does not create a task" do
+        claim = create(
+          :claim,
+          policy: Policies::TargetedRetentionIncentivePayments,
+          academic_year: AcademicYear.new(2026),
+          eligibility_attributes: {
+            teacher_reference_number: "1234567"
+          }
+        )
+
+        verifier = described_class.new(claim: claim)
+
+        expect { verifier.perform }.not_to change(claim.tasks, :count)
+      end
     end
 
     context "when there's no SWC records for the claimant" do
