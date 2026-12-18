@@ -1,6 +1,7 @@
 module Admin
   class AuthController < BaseAdminController
     skip_before_action :ensure_authenticated_user
+    skip_before_action :ensure_permitted
 
     protect_from_forgery except: :bypass_callback
 
@@ -42,11 +43,13 @@ module Admin
     end
 
     def developer_session
+      admin = DfeSignIn::User.admin.find_by(id: params[:admin_id])
+
       DfeSignIn::AuthenticatedSession.new(
-        user_id: nil,
+        user_id: admin&.dfe_sign_in_id,
         organisation_id: nil,
         organisation_ukprn: nil,
-        role_codes: params[:roles]
+        role_codes: admin&.role_codes || params[:roles]
       )
     end
   end

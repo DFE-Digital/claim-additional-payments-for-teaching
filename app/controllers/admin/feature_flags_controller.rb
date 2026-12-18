@@ -1,6 +1,9 @@
 module Admin
   class FeatureFlagsController < BaseAdminController
-    before_action :ensure_service_operator
+    before_action :ensure_service_operator, unless: :admin_permissions_enabled?
+
+    permissions \
+      update: "journeys.write"
 
     def update
       feature_flags_params.each do |flag, value|

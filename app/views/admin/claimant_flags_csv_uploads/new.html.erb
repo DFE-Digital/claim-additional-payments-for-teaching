@@ -64,7 +64,7 @@
       <%= f.govuk_submit "Upload" %>
     <% end %>
 
-    <% if current_admin.is_service_admin? %>
+    <% if admin_permitted?("service_csv_uploads.read") %>
       <p class="govuk-body">
         <%= link_to(
           "Download claimant flags CSV",

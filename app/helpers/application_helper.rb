@@ -102,8 +102,20 @@ module ApplicationHelper
       {text: "Payroll", href: admin_payroll_runs_path, active_when: admin_payroll_runs_path},
       {text: "Manage services", href: admin_journey_configurations_path, active_when: admin_journey_configurations_path},
       {text: "QA Reports", href: admin_reports_path, active_when: admin_reports_path},
+      permissions_nav_item,
       {text: "Sign out", href: admin_sign_out_url}
-    ]
+    ].compact
+  end
+
+  def permissions_nav_item
+    return unless FeatureFlag.enabled?(:admin_permissions)
+    return unless current_admin.permitted?("permissions.write")
+
+    {
+      text: "Permissions",
+      href: edit_admin_permissions_path,
+      active_when: admin_permissions_path
+    }
   end
 
   def footer_links
