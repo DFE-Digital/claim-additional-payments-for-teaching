@@ -13,6 +13,7 @@ RUN apk update
 RUN apk add util-linux=~2.42.4-r3 # force vulnerability fix
 RUN apk add zlib=~1.4-r0 # force vulnerability fix
 RUN apk add libxml2=~2.13.9-r5 # force vulnerability fix
+RUN apk add "busybox>=1.38.0-r12" # force vulnerability fix
 RUN apk add icu pcre2 nodejs bash postgresql-dev tzdata curl libc6-compat shared-mime-info
 
 # ------------------------------------------------------------------------------
