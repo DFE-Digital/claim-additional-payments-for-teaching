@@ -13,8 +13,13 @@ RSpec.describe Policies::TargetedRetentionIncentivePayments do
     context "when a 2026/2027 claim" do
       let(:claim) { Claim.new(academic_year: AcademicYear.new(2026)) }
 
-      it "returns empty array" do
-        expect(described_class.verifiers_for_claim(claim)).to be_empty
+      it "returns the teacher auth identity confirmation verifier" do
+        expect(described_class.verifiers_for_claim(claim)).to eql(
+          [
+            AutomatedChecks::ClaimVerifiers::TargetedRetentionIncentivePayments::
+              TeacherAuthIdentityConfirmation
+          ]
+        )
       end
     end
   end
