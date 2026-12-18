@@ -36,18 +36,42 @@ module Admin
     private
 
     def admin_session
-      return developer_session if DfeSignIn::Config.instance.bypass?
+      if DfeSignIn::Config.instance.bypass?
+        dfe_sign_in_user = DfeSignIn::User.admin.find_or_initialize_by(dfe_sign_in_id: params[:dfe_sign_in_id])
+        set_development_admin_identity(dfe_sign_in_user)
+        dfe_sign_in_user.save!
+
+        return developer_session
+      end
 
       DfeSignIn::AuthenticatedSession.from_auth_hash(request.env.fetch("omniauth.auth"), user_type: "admin")
     end
 
     def developer_session
       DfeSignIn::AuthenticatedSession.new(
-        user_id: nil,
+        user_id: params[:dfe_sign_in_id],
         organisation_id: nil,
         organisation_ukprn: nil,
         role_codes: params[:roles]
       )
+    end
+
+    def set_development_admin_identity(dfe_sign_in_user)
+      identities = {
+        "development-service-admin-1" => {
+          given_name: "Service",
+          family_name: "Admin 1",
+          email: "service.admin.1@example.gov.uk"
+        },
+        "development-service-admin-2" => {
+          given_name: "Service",
+          family_name: "Admin 2",
+          email: "service.admin.2@example.gov.uk"
+        }
+      }
+
+      identity = identities[dfe_sign_in_user.dfe_sign_in_id]
+      dfe_sign_in_user.assign_attributes(identity) if identity
     end
   end
 end

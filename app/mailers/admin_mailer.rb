@@ -1,4 +1,43 @@
 class AdminMailer < ApplicationMailer
+  def pending_admin_action(email_address:, action_title:, requester_name:, action_url:)
+    template_mail(
+      NOTIFY_TEMPLATE_ID,
+      to: email_address,
+      reply_to_id: GENERIC_NOTIFY_REPLY_TO_ID,
+      personalisation: {
+        action_title:,
+        requester_name:,
+        action_url:
+      }
+    )
+  end
+
+  def pending_admin_action_approved(email_address:, action_title:, approver_name:, action_url:)
+    template_mail(
+      NOTIFY_TEMPLATE_ID,
+      to: email_address,
+      reply_to_id: GENERIC_NOTIFY_REPLY_TO_ID,
+      personalisation: {
+        action_title:,
+        approver_name:,
+        action_url:
+      }
+    )
+  end
+
+  def pending_admin_action_rejected(email_address:, action_title:, rejecting_admin_name:, action_url:)
+    template_mail(
+      NOTIFY_TEMPLATE_ID,
+      to: email_address,
+      reply_to_id: GENERIC_NOTIFY_REPLY_TO_ID,
+      personalisation: {
+        action_title:,
+        rejecting_admin_name:,
+        action_url:
+      }
+    )
+  end
+
   def census_csv_processing_success(email_address)
     template_mail(
       CENSUS_CSV_PROCESSING_SUCCESS_ID,
