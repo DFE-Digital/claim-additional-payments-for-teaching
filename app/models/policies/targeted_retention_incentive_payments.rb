@@ -74,7 +74,10 @@ module Policies
       if claim.academic_year <= AcademicYear.new(2025)
         self::VERIFIERS
       else
-        []
+        [
+          AutomatedChecks::ClaimVerifiers::TargetedRetentionIncentivePayments::
+            TeacherAuthIdentityConfirmation
+        ]
       end
     end
 

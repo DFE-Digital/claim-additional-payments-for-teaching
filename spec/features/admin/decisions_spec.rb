@@ -2,7 +2,14 @@ require "rails_helper"
 
 RSpec.feature "Admin decisions" do
   context "when signed in as a service operator" do
-    let(:claim) { create(:claim, :submitted, policy: Policies::TargetedRetentionIncentivePayments) }
+    let(:claim) do
+      create(
+        :claim,
+        :submitted,
+        academic_year: AcademicYear.new(2025),
+        policy: Policies::TargetedRetentionIncentivePayments
+      )
+    end
 
     before do
       create(
