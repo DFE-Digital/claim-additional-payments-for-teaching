@@ -101,7 +101,7 @@ RSpec.describe "new STRI journey", feature_flag: [:new_stri] do
     expect(page).to have_text "Use this service to find out if you can get an early career teacher payment."
     click_link "Start now"
 
-    expect(page).to have_text "Enter the school name or postcode using at least 3 characters"
+    expect(page).to have_text "Search by name or postcode"
     fill_in "What school do you teach at?", with: school.name
     click_button "Continue"
 
