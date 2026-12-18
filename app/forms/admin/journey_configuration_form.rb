@@ -11,6 +11,7 @@ class Admin::JourneyConfigurationForm
   attribute :automatic_approvals, :boolean
   attribute :approved_min_qa_threshold, :integer
   attribute :rejected_min_qa_threshold, :integer
+  attribute :census_subjects_taught_check_threshold, :integer
 
   validates :close_at, presence: true, if: :open_for_submissions
   validate :close_at_in_future, if: :open_for_submissions
@@ -27,6 +28,13 @@ class Admin::JourneyConfigurationForm
       less_than_or_equal_to: 100
     }
 
+  validates :census_subjects_taught_check_threshold,
+    numericality: {
+      only_integer: true,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    }
+
   def self.for_journey_configuration(journey_configuration)
     new(
       journey_configuration:,
@@ -37,7 +45,9 @@ class Admin::JourneyConfigurationForm
       close_at: journey_configuration.close_at,
       automatic_approvals: journey_configuration.automatic_approvals,
       approved_min_qa_threshold: journey_configuration.approved_min_qa_threshold,
-      rejected_min_qa_threshold: journey_configuration.rejected_min_qa_threshold
+      rejected_min_qa_threshold: journey_configuration.rejected_min_qa_threshold,
+      census_subjects_taught_check_threshold:
+        journey_configuration.census_subjects_taught_check_threshold
     )
   end
 
@@ -87,7 +97,8 @@ class Admin::JourneyConfigurationForm
       close_at:,
       automatic_approvals:,
       approved_min_qa_threshold:,
-      rejected_min_qa_threshold:
+      rejected_min_qa_threshold:,
+      census_subjects_taught_check_threshold:
     )
   end
 
