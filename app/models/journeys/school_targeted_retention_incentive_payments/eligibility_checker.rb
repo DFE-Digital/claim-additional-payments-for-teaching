@@ -16,6 +16,7 @@ module Journeys
       def ineligibility_reason
         return :school_ineligible if indicated_ineligible_school?
         return :at_least_half_contracted_hours if not_at_least_half_contracted_hours?
+        return :eligibility_criteria_not_met if eligibility_criteria_not_met?
 
         return :incorrect_details if answers.correct_details == false
 
@@ -52,6 +53,10 @@ module Journeys
 
       def not_at_least_half_contracted_hours?
         !answers.half_contracted_hours.nil? && answers.half_contracted_hours == false
+      end
+
+      def eligibility_criteria_not_met?
+        answers.meets_eligibility_criteria == false
       end
     end
   end

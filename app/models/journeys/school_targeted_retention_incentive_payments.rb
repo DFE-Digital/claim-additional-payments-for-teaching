@@ -11,6 +11,7 @@ module Journeys
       SelectCurrentSchoolForm,
       IneligibleForm,
       HalfContractedHoursForm,
+      ConfirmEligibilityForm,
       SignInForm,
       ExistingClaimForm,
       ExistingClaimsForm,
@@ -29,7 +30,8 @@ module Journeys
         CurrentSchoolForm,
         SelectCurrentSchoolForm,
         IneligibleForm,
-        HalfContractedHoursForm
+        HalfContractedHoursForm,
+        ConfirmEligibilityForm
       ]
 
       array << if TeacherAuth::SchoolConfig.instance.bypass?

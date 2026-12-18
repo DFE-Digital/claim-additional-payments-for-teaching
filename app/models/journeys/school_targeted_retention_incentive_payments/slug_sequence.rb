@@ -5,6 +5,7 @@ module Journeys
         "current-school",
         "select-current-school",
         "half-contracted-hours",
+        "confirm-eligibility",
         "sign-in",
         "existing-claim",
         "existing-claims",
@@ -55,6 +56,7 @@ module Journeys
         array << "current-school"
         array << "select-current-school"
         array << "half-contracted-hours"
+        array << "confirm-eligibility"
         array << "sign-in"
 
         if show_existing_claim?
