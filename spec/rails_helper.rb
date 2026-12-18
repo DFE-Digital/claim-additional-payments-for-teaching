@@ -68,6 +68,7 @@ RSpec.configure do |config|
   config.include OneLoginHelper, type: :feature
   config.include GovukSummaryListTestHelper, type: :feature
   config.include FeatureHelpers, type: :feature
+  config.include StudentLoansTeacherAuthHelpers, type: :feature
   config.include RequestHelpers, type: :request
   config.include ActiveSupport::Testing::TimeHelpers
   config.include ActiveJob::TestHelper
@@ -85,6 +86,7 @@ RSpec.configure do |config|
     OmniAuth.config.mock_auth[:dfe] = nil
     OmniAuth.config.mock_auth[:tid] = nil
     OmniAuth.config.mock_auth[:default] = nil
+    OmniAuth.config.mock_auth[:teacher_student_loans] = nil
   end
 
   config.filter_run_excluding :smoke

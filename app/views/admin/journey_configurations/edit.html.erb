@@ -118,14 +118,6 @@
         label: { text: "Rejected claims minimum QA threshold" },
         hint: { text: "Percentage of rejected claims to QA" } %>
 
-      <% if journey_configuration.teacher_id_configurable? %>
-        <%= f.govuk_collection_radio_buttons :teacher_id_enabled,
-          @form.teacher_id_radio_options,
-          :id,
-          :name,
-          legend: { text: "Sign in with DfE Identity" } %>
-      <% end %>
-
       <%= f.govuk_submit "Save" %>
     <% end %>
   </div>

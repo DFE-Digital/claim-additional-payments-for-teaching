@@ -90,17 +90,5 @@ class PersonalDetailsForm < Form
       has_student_loan: nil,
       student_loan_plan: nil
     )
-
-    if journey == Journeys::TeacherStudentLoanReimbursement
-      journey_session.answers.assign_attributes(
-        award_amount: nil
-      )
-
-      if national_insurance_number_changed?
-        journey_session.answers.assign_attributes(
-          student_loan_amount_seen: false
-        )
-      end
-    end
   end
 end

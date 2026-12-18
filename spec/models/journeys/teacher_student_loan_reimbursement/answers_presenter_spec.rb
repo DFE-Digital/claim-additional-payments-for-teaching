@@ -6,7 +6,83 @@ RSpec.describe Journeys::TeacherStudentLoanReimbursement::AnswersPresenter, type
   let(:policy) { Policies::StudentLoans }
   let!(:journey_configuration) { create(:journey_configuration, :student_loans) }
 
-  it_behaves_like "journey answers presenter"
+  describe "#identity_answers" do
+    let(:journey_session) do
+      build(
+        :student_loans_session,
+        answers: {
+          first_name: "Seymour",
+          surname: "Skinner",
+          date_of_birth: Date.new(1980, 1, 1),
+          teacher_reference_number: "1234567",
+          national_insurance_number: "AB123456C",
+          teacher_auth_national_insurance_number: teacher_auth_nino,
+          email_address: "test@example.com",
+          email_address_check: false,
+          provide_mobile_number: false,
+          address_line_1: "Flat 1",
+          address_line_2: "1 Test Road",
+          address_line_3: "Test Town",
+          postcode: "AB1 2CD",
+          payroll_gender: :dont_know,
+          skip_postcode_search: true
+        }
+      )
+    end
+
+    let(:teacher_auth_nino) { "AB123456C" }
+
+    subject(:answers) do
+      described_class.new(journey_session).identity_answers
+    end
+
+    it "excludes the details from Teacher Auth that can't be changed" do
+      expect(answers.map(&:third)).not_to include(
+        "personal-details",
+        "teacher-reference-number"
+      )
+      expect(answers.map(&:second)).not_to include("Seymour Skinner")
+    end
+
+    it "includes the claimant's other details" do
+      expect(answers).to include(
+        [
+          I18n.t("forms.address.questions.your_address"),
+          "Flat 1, 1 Test Road, Test Town, AB1 2CD",
+          "address"
+        ],
+        [I18n.t("forms.gender.questions.payroll_gender"), "Don’t know", "gender"],
+        [I18n.t("questions.email_address"), "test@example.com", "email-address"],
+        [I18n.t("questions.provide_mobile_number"), "No", "provide-mobile-number"]
+      )
+    end
+
+    context "when Teacher Auth supplied the NINO" do
+      it "changes the NINO on the confirm page" do
+        expect(answers).to include(
+          [
+            I18n.t("questions.national_insurance_number"),
+            "AB123456C",
+            "confirm-national-insurance-number"
+          ]
+        )
+      end
+    end
+
+    context "when Teacher Auth did not supply the NINO" do
+      let(:teacher_auth_nino) { nil }
+
+      it "changes the NINO on the enter page" do
+        expect(answers).to include(
+          [
+            I18n.t("questions.national_insurance_number"),
+            "AB123456C",
+            "national-insurance-number"
+          ]
+        )
+      end
+    end
+  end
 
   describe "#eligibility_answers" do
     let(:subject_attributes) { {chemistry_taught: true, physics_taught: true} }

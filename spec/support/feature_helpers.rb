@@ -1,10 +1,9 @@
 module FeatureHelpers
+  # Teacher Auth doesn't return a NINO so the claimant enters it, and TRS has
+  # no QTS so they're asked for their QTS year
   def start_student_loans_claim
-    visit Journeys::TeacherStudentLoanReimbursement.start_page_url
-    click_on "Start now"
-    skip_tid
+    start_student_loans_claim_with_teacher_auth(nino: nil)
     choose_qts_year
-    Claim.by_policy(Policies::StudentLoans).order(:created_at).last
   end
 
   def upload_employment_proof

@@ -43,10 +43,6 @@ module Journeys
         dqt_teacher_record.present? && dqt_teacher_record.qts_award_date.present?
       end
 
-      def has_no_dqt_data_for_claim?
-        dqt_teacher_status.blank? || dqt_teacher_record.has_no_data_for_claim?
-      end
-
       def policy
         Policies::StudentLoans
       end
@@ -112,19 +108,11 @@ module Journeys
       end
 
       def authenticated_trn
-        if FeatureFlag.enabled?(:student_loans_teacher_auth)
-          teacher_auth_teacher_reference_number
-        else
-          teacher_id_user_info["trn"]
-        end
+        teacher_auth_teacher_reference_number
       end
 
       def authenticated_email_address
-        if FeatureFlag.enabled?(:student_loans_teacher_auth)
-          teacher_auth_email
-        else
-          teacher_id_user_info["email"]
-        end
+        teacher_auth_email
       end
     end
   end

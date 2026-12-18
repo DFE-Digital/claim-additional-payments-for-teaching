@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.feature "Ineligible Teacher Student Loan Repayments claims", :testing_persona do
-  include OmniauthMockHelper
   include StudentLoansHelper
 
   let!(:journey_configuration) { create(:journey_configuration, :student_loans) }
@@ -9,29 +8,13 @@ RSpec.feature "Ineligible Teacher Student Loan Repayments claims", :testing_pers
   let!(:ineligible_school) { create(:school, :student_loans_ineligible) }
   let(:import_zero_amount_slc_data) { create(:student_loans_data, nino:, date_of_birth:, plan_type_of_deduction: 1, amount: 0) }
   let(:import_no_data_slc_data) { create(:student_loans_data, nino:, date_of_birth:, plan_type_of_deduction: nil, amount: 0) }
-  let(:eligible_itt_year) { Policies::StudentLoans.last_eligible_qts_award_year }
-  let(:academic_date) { Date.new(eligible_itt_year.start_year, 12, 1) }
-  let(:itt_year) { AcademicYear.for(academic_date) }
-  let(:trn) { 1234567 }
   let(:date_of_birth) { "1999-01-01" }
   let(:nino) { "AB123123A" }
-  let(:eligible_dqt_body) do
-    {
-      qts: {
-        holdsFrom: academic_date.to_s
-      }
-    }
-  end
-
-  after do
-    set_mock_auth(nil)
-  end
 
   scenario "qualified before the first eligible QTS year" do
     journey_configuration.update!(current_academic_year: "2025/2026")
 
-    visit new_claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-    skip_tid
+    start_student_loans_claim_with_teacher_auth(nino: nil)
     choose_qts_year(:before_cut_off_date)
     session = Journeys::TeacherStudentLoanReimbursement::Session.last
 
@@ -118,163 +101,61 @@ RSpec.feature "Ineligible Teacher Student Loan Repayments claims", :testing_pers
     expect(page).to have_text("You can only get this payment if you spent less than half your working hours performing leadership duties between #{Policies::StudentLoans.current_financial_year}.")
   end
 
-  scenario "claimant made zero student loan repayments (Non-TID journey)" do
+  # The student loan lookup happens as soon as the claimant gives their NINO,
+  # so they're told they're ineligible before answering the other questions
+  scenario "claimant made zero student loan repayments (NINO entered)" do
     import_zero_amount_slc_data
 
-    start_student_loans_claim
-    choose_school school
-
-    check "Physics"
-    click_on "Continue"
-
-    choose_still_teaching("Yes, at #{school.name}")
-
-    choose "Yes"
-    click_on "Continue"
-
-    choose "No"
-    click_on "Continue"
-    click_on "Continue"
-    click_on "Continue"
-
-    # - Personal details
-    fill_in "First name", with: "Russell"
-    fill_in "Last name", with: "Wong"
-
-    fill_in "Day", with: Date.parse(date_of_birth).day
-    fill_in "Month", with: Date.parse(date_of_birth).month
-    fill_in "Year", with: Date.parse(date_of_birth).year
-
-    fill_in "National Insurance number", with: nino
-    click_on "Continue"
+    start_student_loans_claim_with_teacher_auth(
+      nino: nil,
+      entered_nino: nino,
+      verified_date_of_birth: date_of_birth
+    )
+    choose_qts_year
 
     expect(page).to have_text("Your student loan repayment amount is £0.00")
     expect(page).to have_text("you are not eligible to claim back any repayments")
   end
 
-  scenario "claimant has no student loan (Non-TID journey)" do
+  # The student loan lookup happens as soon as the claimant gives their NINO,
+  # so they're told they're ineligible before answering the other questions
+  scenario "claimant has no student loan (NINO entered)" do
     import_no_data_slc_data
 
-    start_student_loans_claim
-    choose_school school
-
-    check "Physics"
-    click_on "Continue"
-
-    choose_still_teaching("Yes, at #{school.name}")
-
-    choose "Yes"
-    click_on "Continue"
-
-    choose "No"
-    click_on "Continue"
-    click_on "Continue"
-    click_on "Continue"
-
-    # - Personal details
-    fill_in "First name", with: "Russell"
-    fill_in "Last name", with: "Wong"
-
-    fill_in "Day", with: Date.parse(date_of_birth).day
-    fill_in "Month", with: Date.parse(date_of_birth).month
-    fill_in "Year", with: Date.parse(date_of_birth).year
-
-    fill_in "National Insurance number", with: nino
-    click_on "Continue"
+    start_student_loans_claim_with_teacher_auth(
+      nino: nil,
+      entered_nino: nino,
+      verified_date_of_birth: date_of_birth
+    )
+    choose_qts_year
 
     expect(page).to have_text("Your student loan repayment amount is £0.00")
     expect(page).to have_text("you are not eligible to claim back any repayments")
   end
 
-  scenario "claimant made zero student loan repayments (TID journey)" do
-    set_mock_auth(trn, {date_of_birth:, nino:})
-    stub_qualified_teaching_statuses_show(trn:, params: {birthdate: date_of_birth, nino:}, body: eligible_dqt_body)
-
+  # The student loan lookup happens as soon as the claimant gives their NINO,
+  # so they're told they're ineligible before answering the other questions
+  scenario "claimant made zero student loan repayments (NINO from Teacher Auth)" do
     import_zero_amount_slc_data
 
-    visit landing_page_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-
-    # - Landing (start)
-    click_on "Start now"
-    click_on "Continue with DfE Identity"
-
-    # - Teacher details page
-    choose "Yes"
-    click_on "Continue"
-
-    # - Qualification details
-    choose "Yes"
-    click_on "Continue"
-
-    # - Which school do you teach at
-    choose_school school
-    click_on "Continue"
-
-    # - Select subject
-    check "Physics"
-    click_on "Continue"
-    choose_still_teaching("Yes, at #{school.name}")
-
-    #  - Are you still employed to teach at
-    choose "Yes"
-    click_on "Continue"
-
-    #  - leadership-position question
-    choose "No"
-    click_on "Continue"
-
-    #  - Eligibility confirmed
-    click_on "Continue"
-
-    # - information-provided page
-    click_on "Continue"
+    start_student_loans_claim_with_teacher_auth(
+      nino: nino,
+      verified_date_of_birth: date_of_birth
+    )
 
     expect(page).to have_text("Your student loan repayment amount is £0.00")
     expect(page).to have_text("you are not eligible to claim back any repayments")
   end
 
-  scenario "claimant has no student loan (TID journey)" do
-    set_mock_auth(trn, {date_of_birth:, nino:})
-    stub_qualified_teaching_statuses_show(trn:, params: {birthdate: date_of_birth, nino:}, body: eligible_dqt_body)
-
+  # The student loan lookup happens as soon as the claimant gives their NINO,
+  # so they're told they're ineligible before answering the other questions
+  scenario "claimant has no student loan (NINO from Teacher Auth)" do
     import_no_data_slc_data
 
-    visit landing_page_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-
-    # - Landing (start)
-    click_on "Start now"
-    click_on "Continue with DfE Identity"
-
-    # - Teacher details page
-    choose "Yes"
-    click_on "Continue"
-
-    # - Qualification details
-    choose "Yes"
-    click_on "Continue"
-
-    # - Which school do you teach at
-    choose_school school
-    click_on "Continue"
-
-    # - Select subject
-    check "Physics"
-    click_on "Continue"
-    choose_still_teaching("Yes, at #{school.name}")
-
-    #  - Are you still employed to teach at
-    choose "Yes"
-    click_on "Continue"
-
-    #  - leadership-position question
-    choose "No"
-    click_on "Continue"
-
-    #  - Eligibility confirmed
-    click_on "Continue"
-
-    # - information-provided page
-    click_on "Continue"
+    start_student_loans_claim_with_teacher_auth(
+      nino: nino,
+      verified_date_of_birth: date_of_birth
+    )
 
     expect(page).to have_text("Your student loan repayment amount is £0.00")
     expect(page).to have_text("you are not eligible to claim back any repayments")
@@ -289,7 +170,8 @@ RSpec.feature "Ineligible Teacher Student Loan Repayments claims", :testing_pers
 
     expect(page).to_not have_content("You have a claim in progress")
 
-    skip_tid
+    sign_in_to_student_loans_with_teacher_auth
+    provide_student_loans_national_insurance_number(trs_nino: nil)
 
     expect(page).to have_content("When did you complete your initial teacher training (ITT)?")
     expect(page).not_to have_css("input[checked]")

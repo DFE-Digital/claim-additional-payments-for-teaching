@@ -71,8 +71,7 @@ RSpec.feature "Backlinking during a claim" do
 
     school = create(:school, :student_loans_eligible)
 
-    visit new_claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-    skip_tid
+    start_student_loans_claim_with_teacher_auth(nino: nil)
 
     expect(page).to have_link("Back")
     choose_qts_year
@@ -91,11 +90,10 @@ RSpec.feature "Backlinking during a claim" do
     expect(page).to have_text(I18n.t("student_loans.forms.qts_year.questions.qts_award_year"))
     click_on "Back"
 
-    expect(page).to have_text("Use DfE Identity to sign in")
-    expect(page).to have_link("Back")
+    expect(page).to have_text("Enter your National Insurance number")
     click_on "Back"
 
-    expect(page).to have_text("Claim back student loan repayments if you’re a teacher")
+    expect(page).to have_text("Sign in with GOV.UK One Login")
   end
 
   scenario "Targeted Retention Incentive journey" do
