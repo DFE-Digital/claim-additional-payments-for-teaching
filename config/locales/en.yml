@@ -16,6 +16,8 @@ en:
         unit: "£"
   service_name: "Claim additional payments for teaching"
   support_email_address: "additional.teachingpayment@education.gov.uk"
+  emails:
+    teaching_status: "teaching.status@education.gov.uk"
   check_your_answers:
     heading_send_application: Confirm and send your application
     statement:
