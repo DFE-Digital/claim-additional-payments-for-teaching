@@ -31,6 +31,18 @@ module Policies
       def task_names_pre_2026_2027_and_after
         claim.tasks.map(&:name)
       end
+
+      def identity_confirmation_task_name
+        if claim.academic_year <= AcademicYear.new("2025")
+          "identity_confirmation"
+        else
+          "teacher_auth_identity_confirmation"
+        end
+      end
+
+      def identity_confirmation_task
+        claim.tasks.detect { |t| t.name == identity_confirmation_task_name }
+      end
     end
   end
 end
