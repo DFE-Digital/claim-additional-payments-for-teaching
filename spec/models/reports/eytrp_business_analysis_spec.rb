@@ -92,7 +92,11 @@ RSpec.describe Reports::EytrpBusinessAnalysis do
           "springfield childcare",
           "TRUE",
           "PASSED",
-          "APPROVED (UNDONE) 2027-01-01T00:00:00+00:00; REJECTED 2027-01-01T01:00:00+00:00 claimant_withdrew_application cant_verify_claimant_is_employed_at_setting"
+          "APPROVED UNDONE 2027-01-01;" \
+            "REJECTED " \
+            '"claimant_withdrew_application,' \
+            'cant_verify_claimant_is_employed_at_setting" ' \
+            "2027-01-01"
         ]
       ])
     end
