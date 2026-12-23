@@ -8,7 +8,7 @@ RSpec.describe "Claims", type: :request do
       it "renders the first page in the sequence" do
         get new_claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
         follow_redirect!
-        expect(response.body).to include("Use DfE Identity to sign in")
+        expect(response.body).to include("Sign in with GOV.UK One Login")
       end
     end
 
@@ -48,7 +48,6 @@ RSpec.describe "Claims", type: :request do
 
     context "student loans claim" do
       it "created for the current academic year and redirects to the next question in the sequence" do
-        FeatureFlag.enable!(:student_loans_teacher_auth)
         @journey_configuration = create(:journey_configuration, :student_loans)
 
         check_claims_created
@@ -78,9 +77,10 @@ RSpec.describe "Claims", type: :request do
 
       context "when the user has not completed the journey in the correct slug sequence" do
         it "redirects to the correct page in the sequence" do
-          get claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "sign-in-or-continue")
-          expect(response.body).to include("Use DfE Identity to sign in")
-          patch claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "sign-in-or-continue")
+          get claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "claim-school")
+          expect(response).to redirect_to(claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "sign-in"))
+
+          sign_in_with_teacher_auth
 
           get claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "claim-school")
           expect(response).to redirect_to(claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "qts-year"))
@@ -149,7 +149,10 @@ RSpec.describe "Claims", type: :request do
         Journeys::TeacherStudentLoanReimbursement::Session.order(:created_at).last
       end
 
-      before { start_student_loans_claim }
+      before do
+        start_student_loans_claim
+        sign_in_with_teacher_auth
+      end
 
       it "updates the claim with the submitted form data" do
         put claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "qts-year"), params: {claim: {qts_award_year: "on_or_after_cut_off_date"}}
@@ -163,27 +166,27 @@ RSpec.describe "Claims", type: :request do
         expect(response.body).to include("Select when you completed your initial teacher training")
       end
 
-      context "when initiating the request from personal-details" do
-        let(:params) do
-          {
-            claim: {
-              first_name: "John",
-              surname: "Doe",
-              "date_of_birth(3i)": "1", "date_of_birth(2i)": "1", "date_of_birth(1i)": "1990",
-              national_insurance_number: "AB123456C"
-            }
-          }
+      context "when initiating the request from national-insurance-number" do
+        let(:request) do
+          put(
+            claim_path(
+              Journeys::TeacherStudentLoanReimbursement.routing_name,
+              "national-insurance-number"
+            ),
+            params: {claim: {national_insurance_number: "BB123456C"}}
+          )
         end
-        let(:request) { put claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "personal-details"), params: }
 
         context "when there is no student loan data for the claimant" do
-          it "does not update the student loan details" do
-            expect { request }.not_to change { journey_session.reload }
+          it "does not find a student loan" do
+            request
+
+            expect(journey_session.reload.answers.has_student_loan).to be_nil
           end
         end
 
         context "when there is student loan data showing the claimant has a student loan" do
-          before { create(:student_loans_data, nino: "AB123456C", date_of_birth: Date.new(1990, 1, 1)) }
+          before { create(:student_loans_data, nino: "BB123456C", date_of_birth: Date.new(1990, 1, 1)) }
 
           it "updates the student loan details" do
             expect { request }.to change { journey_session.reload.answers.has_student_loan }.to(true)
@@ -192,105 +195,11 @@ RSpec.describe "Claims", type: :request do
         end
 
         context "when there is student loan data showing the claimant does not have student loan" do
-          before { create(:student_loans_data, :no_student_loan, nino: "AB123456C", date_of_birth: Date.new(1990, 1, 1)) }
+          before { create(:student_loans_data, :no_student_loan, nino: "BB123456C", date_of_birth: Date.new(1990, 1, 1)) }
 
           it "updates the student loan details" do
             expect { request }.to change { journey_session.reload.answers.has_student_loan }.to(false)
               .and change { journey_session.reload.answers.student_loan_plan }.to("not_applicable")
-          end
-        end
-      end
-
-      context "when initiating the request from information-provided" do
-        let(:request) { put claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "information-provided"), params: {} }
-
-        before do
-          if tid_journey?
-            journey_session.answers.assign_attributes(logged_in_with_tid: true)
-            journey_session.save!
-          end
-        end
-
-        context "within the non-TID journey" do
-          let(:tid_journey?) { false }
-
-          it "does not update the student loan details" do
-            expect { request }.to not_change { journey_session.reload.answers.has_student_loan }
-              .and not_change { journey_session.reload.answers.student_loan_plan }
-          end
-        end
-
-        context "within the TID journey" do
-          let(:tid_journey?) { true }
-
-          context "when the claim has all valid personal details" do
-            before do
-              journey_session.answers.assign_attributes(
-                first_name: "John",
-                surname: "Doe",
-                date_of_birth: "1/1/1990",
-                national_insurance_number: "AB123456C",
-                teacher_id_user_info: {
-                  "given_name" => "John",
-                  "family_name" => "Doe",
-                  "birthdate" => "1990-01-01",
-                  "ni_number" => "AB123456C"
-                }
-              )
-
-              journey_session.save!
-            end
-
-            context "when there is no student loan data for the claimant" do
-              it "does not update the student loan details" do
-                expect { request }.not_to change { journey_session.reload }
-              end
-            end
-
-            context "when there is student loan data showing the claimant has a student loan" do
-              before { create(:student_loans_data, nino: "AB123456C", date_of_birth: Date.new(1990, 1, 1)) }
-
-              it "updates the student loan details" do
-                expect { request }.to change { journey_session.reload.answers.has_student_loan }.to(true)
-                  .and change { journey_session.reload.answers.student_loan_plan }.to("plan_1")
-              end
-            end
-
-            context "when there is student loan data showing the claimant does not have student loan" do
-              before { create(:student_loans_data, :no_student_loan, nino: "AB123456C", date_of_birth: Date.new(1990, 1, 1)) }
-
-              it "updates the student loan details" do
-                expect { request }.to change { journey_session.reload.answers.has_student_loan }.to(false)
-                  .and change { journey_session.reload.answers.student_loan_plan }.to("not_applicable")
-              end
-            end
-          end
-
-          context "when the claim does not have all valid personal details" do
-            before do
-              journey_session.answers.assign_attributes(
-                first_name: "John",
-                surname: "Doe",
-                date_of_birth: "1/1/1990",
-                national_insurance_number: "AB123456C",
-                teacher_id_user_info: {
-                  "given_name" => "Not John",
-                  "family_name" => "Doe",
-                  "birthdate" => "1990-01-01",
-                  "ni_number" => "AB123456C"
-                }
-              )
-
-              journey_session.save!
-            end
-
-            it "does not update the student loan details" do
-              expect { request }.to(
-                not_change { journey_session.reload.answers.has_student_loan }.and(
-                  not_change { journey_session.reload.answers.student_loan_plan }
-                )
-              )
-            end
           end
         end
       end
@@ -332,5 +241,20 @@ RSpec.describe "Claims", type: :request do
         expect(response).to redirect_to("https://www.gov.uk/government/collections/additional-payments-for-teaching-eligibility-and-payment-details")
       end
     end
+  end
+
+  def sign_in_with_teacher_auth
+    journey_session = Journeys::TeacherStudentLoanReimbursement::Session
+      .order(:created_at)
+      .last
+
+    journey_session.answers.assign_attributes(
+      teacher_auth_completed_at: Time.zone.now,
+      teacher_auth_teacher_reference_number: "1234567",
+      trs_data_fetched_at: Time.zone.now,
+      date_of_birth: Date.new(1990, 1, 1),
+      national_insurance_number: "AB123456C"
+    )
+    journey_session.save!
   end
 end

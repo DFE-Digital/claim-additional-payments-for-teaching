@@ -58,18 +58,6 @@ en:
             "If you were off on long-term leave or sick, include the time you would have spent."
         errors:
           inclusion: "Select yes if you spent more than half your working hours on leadership duties"
-      select_mobile_form:
-        questions:
-          which_number: "Which mobile number should we use to contact you?"
-        answers:
-          alternative: "A different mobile number"
-          decline: "I do not want to be contacted by mobile"
-        hints:
-          usage:
-            "We will only use this number if we are unable to contact you via email. It may slow down your application
-            if we are unable to reach you."
-        errors:
-          mobile_check: "Select an option to indicate whether the mobile number is correct or not"
       personal_bank_account:
         legend: "Enter the bank account details your salary is paid into"
         banking_name:
@@ -79,9 +67,6 @@ en:
           hint: "Must be 6 digits long"
         bank_account_number:
           hint: "Must be 8 digits long"
-      sign_in_or_continue:
-        errors:
-          details_check: "Select an option to whether the details are correct or not"
       qts_year:
         questions:
           qts_award_year: When did you complete your initial teacher training (ITT)?

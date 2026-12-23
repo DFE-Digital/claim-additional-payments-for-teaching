@@ -7,25 +7,21 @@ RSpec.describe SelectEmailForm, type: :model do
   let(:journey_session) do
     create(
       :student_loans_session,
-      answers: {
-        teacher_id_user_info: {
-          "email" => email_from_teacher_id
-        }
-      }
+      answers: {teacher_auth_email: email_from_teacher_auth}
     )
   end
   let(:slug) { "select-email" }
   let(:params) { ActionController::Parameters.new({slug:, claim: claim_params}) }
   let(:claim_params) { {email_address_check: "false"} }
-  let(:email_from_teacher_id) { "test@email.com" }
+  let(:email_from_teacher_auth) { "test@email.com" }
 
   def stub_email(email)
     allow_any_instance_of(journey::SessionAnswers).to(
-      receive(:teacher_id_user_info).and_return({"email" => email})
+      receive(:teacher_auth_email).and_return(email)
     )
   end
 
-  before { stub_email(email_from_teacher_id) }
+  before { stub_email(email_from_teacher_auth) }
 
   it { is_expected.to be_a(Form) }
 
@@ -75,14 +71,14 @@ RSpec.describe SelectEmailForm, type: :model do
 
   describe "#save" do
     context "valid params" do
-      context "when the user selected to use the email address from Teacher ID" do
+      context "when the user selected to use the email address from Teacher Auth" do
         let(:claim_params) { {email_address_check: "true"} }
 
         before { form.save }
 
         it "updates the session" do
           expect(journey_session.reload.answers.email_address).to(
-            eq(email_from_teacher_id)
+            eq(email_from_teacher_auth)
           )
 
           expect(journey_session.reload.answers.email_verified).to eq(true)

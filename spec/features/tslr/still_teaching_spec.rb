@@ -1,7 +1,6 @@
 require "rails_helper"
 
-RSpec.feature "TSLR journey with Teacher ID still teaching school playback" do
-  include OmniauthMockHelper
+RSpec.feature "TSLR journey with Teacher Auth still teaching school playback" do
   include StudentLoansHelper
 
   let!(:journey_configuration) { create(:journey_configuration, :student_loans) }
@@ -9,8 +8,6 @@ RSpec.feature "TSLR journey with Teacher ID still teaching school playback" do
   let!(:eligible_school) { create(:school, :student_loans_eligible) }
   let!(:ineligible_school) { create(:school, :student_loans_ineligible) }
   let(:trn) { 1234567 }
-  let(:date_of_birth) { "1981-01-01" }
-  let(:nino) { "AB123123A" }
 
   before do
     freeze_time
@@ -25,13 +22,9 @@ RSpec.feature "TSLR journey with Teacher ID still teaching school playback" do
     # used for the still-teaching school playback, the one being tested
     recent_tps_full_months = TeachersPensionsService::RECENT_TPS_FULL_MONTHS
     create(:teachers_pensions_service, teacher_reference_number: trn, end_date: recent_tps_full_months.ago, school_urn: eligible_school.establishment_number, la_urn: eligible_school.local_authority.code)
-
-    set_mock_auth(trn, {date_of_birth:, nino:})
-    stub_dqt_empty_response(trn:)
   end
 
   after do
-    set_mock_auth(nil)
     travel_back
   end
 
@@ -81,25 +74,7 @@ RSpec.feature "TSLR journey with Teacher ID still teaching school playback" do
   end
 
   def navigate_to_still_teaching_page
-    visit landing_page_path(Journeys::TeacherStudentLoanReimbursement.routing_name)
-
-    # - Landing (start)
-    expect(page).to have_text(I18n.t("student_loans.landing_page"))
-    click_on "Start now"
-
-    expect(page).to have_text("Use DfE Identity to sign in")
-    click_on "Continue with DfE Identity"
-
-    # - Teacher details page
-    expect(page).to have_text(I18n.t("questions.check_and_confirm_details"))
-    expect(page).to have_text(I18n.t("questions.details_correct"))
-
-    choose "Yes"
-    click_on "Continue"
-
-    # - Select qts year
-    expect(page).to have_text(I18n.t("student_loans.forms.qts_year.questions.qts_award_year"))
-    choose_qts_year
+    start_student_loans_claim
 
     # - Claim school
     choose(eligible_claim_school.name)

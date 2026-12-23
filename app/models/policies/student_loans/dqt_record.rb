@@ -41,10 +41,6 @@ module Policies
           (AcademicYear.for(qts_award_date) <= StudentLoans.last_eligible_qts_award_year)
       end
 
-      def has_no_data_for_claim?
-        !qts_award_date
-      end
-
       private
 
       attr_reader :record

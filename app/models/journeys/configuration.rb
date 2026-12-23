@@ -35,12 +35,6 @@ module Journeys
       journey == Journeys::TargetedRetentionIncentivePayments
     end
 
-    def teacher_id_configurable?
-      [
-        TeacherStudentLoanReimbursement
-      ].include?(journey)
-    end
-
     def journey
       Journeys.for_routing_name(routing_name)
     end

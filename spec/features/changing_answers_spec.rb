@@ -245,8 +245,7 @@ RSpec.feature "Changing the answers on a submittable claim" do
       journey_session.update!(
         answers: attributes_for(
           :student_loans_answers,
-          :submittable,
-          middle_name: "Jay"
+          :submittable
         )
       )
       jump_to_claim_journey_page(
@@ -255,47 +254,26 @@ RSpec.feature "Changing the answers on a submittable claim" do
       )
     end
 
-    scenario "Teacher can change a field that isn't related to eligibility" do
-      old_middle_name = answers.middle_name
-      new_middle_name = "Janet #{old_middle_name}"
-
-      expect {
-        click_link "Change what is your full name?"
-        fill_in "Middle names", with: new_middle_name
-        click_on "Continue"
-      }.to change {
-        journey_session.reload.answers.middle_name
-      }.from(old_middle_name).to(new_middle_name)
-
-      # - student-loan-amount is re-displayed for TSLR
-      click_on "Continue"
-
-      expect(page).to have_content("Check your answers before sending your application")
+    scenario "Teacher can't change the identity details from Teacher Auth" do
+      expect(page).not_to have_content(I18n.t("questions.name"))
+      expect(page).not_to have_content(I18n.t("questions.date_of_birth"))
+      expect(page).not_to have_link("Change what is your full name?")
+      expect(page).not_to have_link(href: /personal-details/)
+      expect(page).not_to have_link(href: /teacher-reference-number/)
     end
 
-    scenario "user can change the answer to identity details" do
-      jump_to_claim_journey_page(
-        slug: "check-your-answers",
-        journey_session: journey_session
-      )
-
-      expect(page).to have_content(I18n.t("questions.name"))
-      expect(page).to have_content(I18n.t("forms.address.questions.your_address"))
-      expect(page).to have_content(I18n.t("questions.date_of_birth"))
-      expect(page).to have_content(I18n.t("forms.gender.questions.payroll_gender"))
-      expect(page).to have_link("Change what is your full name?")
+    scenario "Teacher can change a field that isn't related to eligibility" do
       expect(page).to have_link("Change what is your address?")
-      expect(page).to have_link("Change how is your gender recorded on your school’s payroll system?")
 
-      click_link "Change what is your full name?"
-      fill_in "First name", with: "Bobby"
-      click_on "Continue"
-
-      # - student-loan-amount is re-displayed for TSLR
-      click_on "Continue"
+      expect {
+        click_link "Change how is your gender recorded on your school’s payroll system?"
+        choose "Male"
+        click_on "Continue"
+      }.to change {
+        journey_session.reload.answers.payroll_gender
+      }.from("female").to("male")
 
       expect(current_path).to eq(claim_path(Journeys::TeacherStudentLoanReimbursement.routing_name, "check-your-answers"))
-      expect(journey_session.reload.answers.first_name).to eq("Bobby")
     end
   end
 
