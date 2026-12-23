@@ -1,8 +1,14 @@
 module Admin
   class JourneyConfigurationsController < BaseAdminController
+    permissions \
+      index: "admin.read",
+      edit: "journeys.write",
+      update: "journeys.write"
+
     helper_method :journey_configuration
     before_action :journey_configuration
-    before_action :authorise_journey_configuration
+    before_action :authorise_journey_configuration,
+      unless: :admin_permissions_enabled?
     after_action :send_reminders, only: [:update]
 
     FILE_UPLOAD_TARGET_DATA_MODELS = {

@@ -2,7 +2,11 @@ module Admin
   class QualificationReportUploadsController < BaseAdminController
     include ActionView::Helpers::TextHelper
 
-    before_action :ensure_service_admin
+    permissions \
+      new: "service_csv_uploads.write",
+      create: "service_csv_uploads.write"
+
+    before_action :ensure_service_admin, unless: :admin_permissions_enabled?
 
     rate_limit(
       to: 1,

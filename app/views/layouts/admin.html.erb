@@ -53,10 +53,10 @@
 
     <%= render "admin/cookie_banner" %>
 
-    <% if current_admin.is_service_operator? %>
-      <%= render "admin/shared/signed_in_header" %>
-    <% else %>
+    <% if current_admin.null_user? %>
       <%= render "admin/shared/signed_out_header" %>
+    <% else %>
+      <%= render "admin/shared/signed_in_header" %>
     <% end %>
 
     <div class="govuk-width-container">
