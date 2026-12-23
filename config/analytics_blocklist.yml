@@ -214,6 +214,20 @@
   - destroy_at
   - payload
   - updated_at
+  :pending_admin_actions:
+  - id
+  - action_type
+  - title
+  - status
+  - payload
+  - proposed_changes
+  - resource_id
+  - requested_by_id
+  - approved_by_id
+  - approved_at
+  - expires_at
+  - created_at
+  - updated_at
   :caches:
   - id
   - key

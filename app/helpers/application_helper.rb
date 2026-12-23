@@ -95,7 +95,7 @@ module ApplicationHelper
   end
 
   def admin_nav_items
-    [
+    items = [
       {text: "My claims", href: admin_my_claim_path(current_admin.id), active_when: "my-claims"},
       {text: "Claims", href: admin_claims_path, active_when: /^(?!#{search_admin_claims_path})#{admin_claims_path}/},
       {text: "Search", href: search_admin_claims_path, active_when: search_admin_claims_path},
@@ -104,6 +104,20 @@ module ApplicationHelper
       {text: "QA Reports", href: admin_reports_path, active_when: admin_reports_path},
       {text: "Sign out", href: admin_sign_out_url}
     ]
+
+    if current_admin.is_service_admin?
+      pending_action_count = PendingAdminAction.actionable_for(current_admin).count
+      pending_action_text = "Pending actions"
+      pending_action_text += " (#{pending_action_count})" if pending_action_count.positive?
+
+      items.insert(0, {
+        text: pending_action_text,
+        href: admin_pending_admin_actions_path,
+        active_when: admin_pending_admin_actions_path
+      })
+    end
+
+    items
   end
 
   def footer_links
