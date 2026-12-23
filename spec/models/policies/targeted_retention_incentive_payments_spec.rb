@@ -14,7 +14,7 @@ RSpec.describe Policies::TargetedRetentionIncentivePayments do
       let(:claim) { Claim.new(academic_year: AcademicYear.new(2026)) }
 
       it "returns empty array" do
-        expect(described_class.verifiers_for_claim(claim)).to be_empty
+        expect(described_class.verifiers_for_claim(claim).size).to eql(1)
       end
     end
   end

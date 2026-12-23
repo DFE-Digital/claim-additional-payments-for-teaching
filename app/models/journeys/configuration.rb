@@ -9,6 +9,9 @@
 #   journey is closed for submissions
 # * current_academic_year: the academic year the service is currently accepting
 #   claims for.
+# * census_subjects_taught_check_threshold: the percentage of submitted claims
+#   that have their census subjects taught checked (targeted retention
+#   incentive payments only).
 module Journeys
   class Configuration < ApplicationRecord
     self.table_name = "journey_configurations"
@@ -30,6 +33,13 @@ module Journeys
     validates :current_academic_year_before_type_cast, format: {with: AcademicYear::ACADEMIC_YEAR_REGEXP}
     validates :close_at, presence: true, if: :open_for_submissions?
     validate :close_at_in_future, if: :open_for_submissions?
+
+    validates :census_subjects_taught_check_threshold,
+      numericality: {
+        only_integer: true,
+        greater_than_or_equal_to: 0,
+        less_than_or_equal_to: 100
+      }
 
     def targeted_retention_incentive_payments?
       journey == Journeys::TargetedRetentionIncentivePayments

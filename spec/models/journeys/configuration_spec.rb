@@ -131,4 +131,37 @@ RSpec.describe Journeys::Configuration do
       end
     end
   end
+
+  describe "census_subjects_taught_check_threshold" do
+    subject(:configuration) do
+      build(:journey_configuration, :targeted_retention_incentive_payments)
+    end
+
+    it "defaults to 5" do
+      expect(configuration.census_subjects_taught_check_threshold).to eq 5
+    end
+
+    it "allows values between 0 and 100" do
+      [0, 50, 100].each do |value|
+        configuration.census_subjects_taught_check_threshold = value
+
+        expect(configuration).to be_valid
+      end
+    end
+
+    it "does not allow values greater than 100" do
+      configuration.census_subjects_taught_check_threshold = 101
+
+      expect(configuration).not_to be_valid
+      expect(
+        configuration.errors[:census_subjects_taught_check_threshold]
+      ).to include("must be less than or equal to 100")
+    end
+
+    it "does not allow negative values" do
+      configuration.census_subjects_taught_check_threshold = -1
+
+      expect(configuration).not_to be_valid
+    end
+  end
 end
