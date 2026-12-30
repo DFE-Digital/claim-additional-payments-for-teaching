@@ -146,12 +146,18 @@ maintenance-image-push:
 
 maintenance-fail-over: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval export TEMP_ROUTE)
 	./maintenance_page/scripts/failover.sh
+	$(if $(filter true,$(STOP_SERVICE)),kubectl -n "$$(jq -r '.namespace' terraform/application/config/${CONFIG}.tfvars.json)" scale deployment/${SERVICE_NAME}-${CONFIG}-web --replicas=0,)
 
 enable-maintenance: maintenance-image-push maintenance-fail-over
 
 disable-maintenance: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval NAMESPACE=$(shell jq -r ".namespace" terraform/application/config/${CONFIG}.tfvars.json))
+	$(eval REPLICAS=$(shell jq -r '.web_replicas // 1' terraform/application/config/${CONFIG}.tfvars.json))
+	kubectl -n ${NAMESPACE} scale deployment/${SERVICE_NAME}-${CONFIG}-web --replicas ${REPLICAS}
+	kubectl -n ${NAMESPACE} rollout status deployment/${SERVICE_NAME}-${CONFIG}-web --timeout=300s
 	./maintenance_page/scripts/failback.sh
 
 set-pgserver:
