@@ -104,6 +104,14 @@ module Journeys
         eligibility.award_amount = Policies::EarlyYearsTeachersFinancialIncentivePayments.award_amount
         eligibility.eligible_eytfi_provider_urn = answers.nursery.urn
         eligibility.teacher_reference_number = answers.teacher_auth_teacher_reference_number
+        eligibility.hmrc_employment_check_passed = answers.hmrc_employment_check_passed?
+
+        if answers.hmrc_response_received?
+          eligibility.hmrc_response_status = answers.hmrc_response_status
+          eligibility.hmrc_response_body = answers.hmrc_response_body
+          eligibility.employment_check_date_range_start = Journeys::EarlyYearsTeachersFinancialIncentivePayments::EmploymentCheck.earliest_date_to_check
+          eligibility.employment_check_date_range_end = Date.current
+        end
 
         confirmed_blobs = ActiveStorage::Blob.where(id: answers.confirmed_employment_proof_blob_ids)
         confirmed_blobs.each { |blob| eligibility.employment_proofs.attach(blob) }
