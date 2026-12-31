@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 # base
 # ------------------------------------------------------------------------------
-FROM ruby:4.0.10-alpine AS base
+FROM ruby:4.1.0-alpine AS base
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
